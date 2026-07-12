@@ -1,0 +1,17 @@
+<Solution>
+  <Folder Name="/API/">
+    <Project Path="WebAPI/WebAPI.csproj" Id="9cbf3644-1f0b-4add-b651-7836b9bc041b" />
+  </Folder>
+  <Folder Name="/Core/">
+    <Project Path="Core.Application/Core.Application.csproj" Id="c843ab33-482b-415f-b235-cc96f3f21349" />
+    <Project Path="Core.Domain/Core.Domain.csproj" Id="de636f43-d540-4a0b-97e7-d30454ec43eb" />
+  </Folder>
+  <Folder Name="/Infrastructure/">
+    <Project Path="Infrastructure.Identity/Infrastructure.Identity.csproj" Id="5a9ed0a5-e2a9-446b-861b-064434a6e93f" />
+    <Project Path="Infrastructure.Persistence/Infrastructure.Persistence.csproj" Id="7383708f-d6e1-4233-ac24-6e16ecda746c" />
+    <Project Path="Infrastructure.Services/Infrastructure.Services.csproj" Id="1f62b915-d980-482a-a7d6-3098c5596894" />
+  </Folder>
+  <Folder Name="/Presentation/">
+    <Project Path="Web.App/Web.App.csproj" Id="80822dcb-57ca-4173-8c42-380f6491c9f8" />
+  </Folder>
+</Solution>
