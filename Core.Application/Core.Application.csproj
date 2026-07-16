@@ -13,6 +13,13 @@
 		<Folder Include="Common\Behaviors\" />
 		<Folder Include="Features\HRManager\Employees\EmployeePosition\" />
 		<Folder Include="Features\HRManager\Employees\Employee\" />
+		<Folder Include="Features\HRManager\Organization\Department\Queries\GetDepartmentById\" />
+		<Folder Include="Features\HRManager\Organization\Department\Queries\GetDepartmentList\" />
+		<Folder Include="Features\HRManager\Organization\Position\Commands\CreatePosition\" />
+		<Folder Include="Features\HRManager\Organization\Position\Commands\DeletePosition\" />
+		<Folder Include="Features\HRManager\Organization\Position\Commands\UpdatePosition\" />
+		<Folder Include="Features\HRManager\Organization\Position\Queries\GetPositionById\" />
+		<Folder Include="Features\HRManager\Organization\Position\Queries\GetPositionList\" />
 		<Folder Include="Features\SecurityManager\Handlers\Queries\" />
 		<Folder Include="Features\SecurityManager\Requests\Queries\" />
 		<Folder Include="IServices\FileDocumentManager\" />
