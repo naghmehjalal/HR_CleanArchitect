@@ -1,8 +1,4 @@
-﻿using AutoMapper;
-using Core.Application.Contracts;
-using Core.Application.Contracts.Persistence;
-using Core.Application.Responses;
-using MediatR;
+﻿using Core.Application.Contracts;
 using static Core.Application.Responses.ResponseMessages;
 
 

@@ -1,9 +1,6 @@
-﻿using AutoMapper;
-using Core.Application.Contracts;
-using Core.Application.Contracts.Persistence;
-using Core.Application.Responses;
-using MediatR;
+﻿using Core.Application.Contracts;
 using static Core.Application.Responses.ResponseMessages;
+
 namespace Core.Application.Features.HRManager.Organization.Department.Commands.CreateDepartment;
 public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCommand, BaseCommandResponse>
 {

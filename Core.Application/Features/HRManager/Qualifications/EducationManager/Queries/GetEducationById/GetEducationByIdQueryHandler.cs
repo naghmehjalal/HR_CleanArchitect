@@ -1,10 +1,6 @@
-﻿using AutoMapper;
-using Core.Application.Contracts.Persistence;
-using Core.Application.DTOs.HR.Qualifications.Degree;
-using Core.Application.DTOs.HR.Qualifications.Education;
+﻿using Core.Application.DTOs.HR.Qualifications.Education;
 using Core.Application.Exceptions;
 using Core.Domain.Entities.Qualifications;
-using MediatR;
 
 namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Queries.GetEducationById
 {

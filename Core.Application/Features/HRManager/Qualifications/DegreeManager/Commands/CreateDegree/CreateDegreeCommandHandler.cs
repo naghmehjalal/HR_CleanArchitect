@@ -1,9 +1,5 @@
-﻿using AutoMapper;
-using Core.Application.Contracts;
-using Core.Application.Contracts.Persistence;
-using Core.Application.Responses;
+﻿using Core.Application.Contracts;
 using Core.Domain.Entities.Qualifications;
-using MediatR;
 using static Core.Application.Responses.ResponseMessages;
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.CreateDegree;

@@ -1,6 +1,4 @@
 ﻿using Core.Application.DTOs.HR.Qualifications.Degree;
-using Core.Application.Responses;
-using MediatR;
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.UpdateDegree
 {

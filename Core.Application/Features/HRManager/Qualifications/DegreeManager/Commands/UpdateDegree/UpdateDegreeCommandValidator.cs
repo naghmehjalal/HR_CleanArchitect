@@ -1,6 +1,4 @@
 ﻿using Core.Application.Common.Validation;
-using Core.Application.DTOs.HR.Qualifications.Degree;
-using FluentValidation;
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.UpdateDegree
 {

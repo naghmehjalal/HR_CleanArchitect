@@ -1,7 +1,4 @@
-﻿using AutoMapper;
-using Core.Application.Contracts.Persistence;
-using Core.Application.DTOs.HR.Qualifications.Education;
-using MediatR;
+﻿using Core.Application.DTOs.HR.Qualifications.Education;
 
 namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Queries.GetEducationList
 {

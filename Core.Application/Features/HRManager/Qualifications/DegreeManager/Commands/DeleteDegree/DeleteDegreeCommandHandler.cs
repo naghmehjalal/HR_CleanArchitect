@@ -1,7 +1,4 @@
 ﻿using Core.Application.Contracts;
-using Core.Application.Contracts.Persistence;
-using Core.Application.Responses;
-using MediatR;
 using static Core.Application.Responses.ResponseMessages;
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree
 {

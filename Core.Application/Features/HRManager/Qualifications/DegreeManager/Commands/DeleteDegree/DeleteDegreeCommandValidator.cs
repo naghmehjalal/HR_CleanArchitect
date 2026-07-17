@@ -1,5 +1,4 @@
 ﻿using Core.Application.Common.Validation;
-using FluentValidation;
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree
 {

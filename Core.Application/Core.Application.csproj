@@ -15,8 +15,6 @@
 		<Folder Include="Features\HRManager\Employees\Employee\" />
 		<Folder Include="Features\HRManager\Organization\Department\Queries\GetDepartmentById\" />
 		<Folder Include="Features\HRManager\Organization\Department\Queries\GetDepartmentList\" />
-		<Folder Include="Features\HRManager\Organization\Position\Commands\CreatePosition\" />
-		<Folder Include="Features\HRManager\Organization\Position\Commands\DeletePosition\" />
 		<Folder Include="Features\HRManager\Organization\Position\Commands\UpdatePosition\" />
 		<Folder Include="Features\HRManager\Organization\Position\Queries\GetPositionById\" />
 		<Folder Include="Features\HRManager\Organization\Position\Queries\GetPositionList\" />

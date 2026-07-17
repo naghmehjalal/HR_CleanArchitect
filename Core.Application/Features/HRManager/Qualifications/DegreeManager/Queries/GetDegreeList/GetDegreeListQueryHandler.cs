@@ -1,7 +1,4 @@
-﻿using AutoMapper;
-using Core.Application.Contracts.Persistence;
-using Core.Application.DTOs.HR.Qualifications.Degree;
-using MediatR;
+﻿using Core.Application.DTOs.HR.Qualifications.Degree;
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Queries.GetDegreeList
 {
