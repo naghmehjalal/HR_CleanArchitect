@@ -1,9 +1,8 @@
 ﻿using Core.Domain.Common;
 using Core.Domain.Entities.Employees;
-using Core.Domain.Entities.Leaves;
 using Core.Domain.Enums;
 
-namespace Core.Domain.Entities.Leave_Management;
+namespace Core.Domain.Entities.Leaves;
 
 public class LeaveRequest : AuditableEntity
 {

@@ -6,7 +6,7 @@ public class CreateEducationDTO
     public string FieldOfStudy { get; set; } = null!;
 
     public DateTimeOffset StartDate { get; set; }
-    public DateTimeOffset EndDate { get; set; }
+    public DateTimeOffset? EndDate { get; set; }
 
     public Guid EmployeeId { get; set; }
     public Guid DegreeId { get; set; }

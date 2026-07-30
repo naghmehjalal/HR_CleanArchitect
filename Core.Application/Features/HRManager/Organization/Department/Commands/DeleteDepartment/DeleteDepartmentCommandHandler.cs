@@ -27,7 +27,7 @@ public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCo
             return new BaseCommandResponse
             {
                 Success = false,
-                Message = CreateFailed,
+                Message = ValidationFailed,
                 Errors = validationResult.Errors
                     .Select(x => x.ErrorMessage)
                     .ToList()

@@ -1,5 +1,5 @@
 ﻿using Core.Domain.Common;
-using Core.Domain.Entities.Leave_Management;
+using Core.Domain.Entities.Leaves;
 using Core.Domain.Entities.Qualifications;
 using Core.Domain.Enums;
 

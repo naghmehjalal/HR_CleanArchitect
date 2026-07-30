@@ -1,6 +1,6 @@
 ﻿using AutoMapper;
 using Core.Application.DTOs.HR.Leaves.LeaveRequest;
-using Core.Domain.Entities.Leave_Management;
+using Core.Domain.Entities.Leaves;
 
 
 namespace Core.Application.Profiles

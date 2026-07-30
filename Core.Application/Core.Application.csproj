@@ -11,24 +11,17 @@
 	</ItemGroup>
 	<ItemGroup>
 		<Folder Include="Common\Behaviors\" />
-		<Folder Include="Features\HRManager\Employees\EmployeePosition\" />
-		<Folder Include="Features\HRManager\Employees\Employee\" />
-		<Folder Include="Features\HRManager\Organization\Department\Queries\GetDepartmentById\" />
-		<Folder Include="Features\HRManager\Organization\Department\Queries\GetDepartmentList\" />
-		<Folder Include="Features\HRManager\Organization\Position\Commands\UpdatePosition\" />
-		<Folder Include="Features\HRManager\Organization\Position\Queries\GetPositionById\" />
-		<Folder Include="Features\HRManager\Organization\Position\Queries\GetPositionList\" />
 		<Folder Include="Features\SecurityManager\Handlers\Queries\" />
 		<Folder Include="Features\SecurityManager\Requests\Queries\" />
 		<Folder Include="IServices\FileDocumentManager\" />
 		<Folder Include="IServices\FileImageManager\" />
 	</ItemGroup>
 	<ItemGroup>
-		<PackageReference Include="AutoMapper" Version="16.1.1" />
+		<PackageReference Include="AutoMapper" Version="16.2.0" />
 		<PackageReference Include="AutoMapper.Extensions.Microsoft.DependencyInjection" Version="12.0.0" />
-		<PackageReference Include="MediatR" Version="14.1.0" />
+		<PackageReference Include="MediatR" Version="14.2.0" />
 		<PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.1.1" />
-		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.9" />
+		<PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.10" />
 	</ItemGroup>
 	<ItemGroup>
 		<ProjectReference Include="..\Core.Domain\Core.Domain.csproj" />

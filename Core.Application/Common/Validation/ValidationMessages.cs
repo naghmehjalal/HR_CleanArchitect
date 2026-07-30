@@ -1,4 +1,5 @@
 ﻿namespace Core.Application.Common.Validation;
+
 public static class ValidationMessages
 {
     public const string Required =
@@ -27,7 +28,7 @@ public static class ValidationMessages
 
     public const string LessThan =
         "{PropertyName} must be less than {ComparisonValue}.";
- 
+
     public const string Email =
         "{PropertyName} is not a valid email address.";
 
@@ -42,4 +43,20 @@ public static class ValidationMessages
 
     public const string Exists =
         "{PropertyName} does not exist.";
+
+    public const string NumericOnly =
+        "{PropertyName} must be number";
+
+    public const string InvalidPhoneNumber =
+        "{PropertyName} is not a valid phonenumber";
+
+    public const string InvalidEmail =
+        "{PropertyName} is not a valid email address.";
+
+    public const string MustBePositive =
+     "{PropertyName} must be greater than zero.";
+
+    public const string InvalidEnum=
+        "{PropertyName} has an invalid value.";
+
 }
