@@ -2,9 +2,11 @@
 
 public class UpdateUserDTO :BaseUserDTO
 {
-    public string UserId { get; init; } = default!;
-    public DateTime? UpdatedAt { get; set; }
-    public string? UpdatedById { get; set; }
+    public Guid UserId { get; init; } = default!;
+    public Guid? ModifiedBy { get; set; }
+    public DateTimeOffset? ModifiedAtUtc { get; set; }
+    //public DateTime? UpdatedAt { get; set; }
+    //public string? UpdatedById { get; set; }
 
 
 }

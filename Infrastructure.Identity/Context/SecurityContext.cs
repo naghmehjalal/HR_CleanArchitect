@@ -1,4 +1,4 @@
-﻿using Core.Application.Services.SecurityManager;
+﻿using Core.Application.IServices.SecurityManager;
 using Core.Domain.Common.Interfaces;
 using Infrastructure.Identity.AspNetIdentity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;

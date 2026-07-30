@@ -1,7 +1,6 @@
 ﻿using Core.Application.IServices.SecurityManager;
 using Core.Domain.Common;
 using Core.Domain.Entities.Employees;
-using Core.Domain.Entities.Leave_Management;
 using Core.Domain.Entities.Leaves;
 using Core.Domain.Entities.Organization;
 using Core.Domain.Entities.Qualifications;

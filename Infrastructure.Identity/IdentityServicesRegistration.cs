@@ -1,4 +1,4 @@
-﻿using Core.Application.Services.SecurityManager;
+﻿using Core.Application.IServices.SecurityManager;
 using Infrastructure.Identity.AspNetIdentity;
 using Infrastructure.Identity.Context;
 using Infrastructure.Identity.SecurityManager;

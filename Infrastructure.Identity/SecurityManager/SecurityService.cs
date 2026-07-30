@@ -1,8 +1,8 @@
 ﻿using Core.Application.Common.Results;
 using Core.Application.DTOs.Identity.Role;
 using Core.Application.DTOs.Identity.User;
-using Core.Application.Services.EmailManager;
-using Core.Application.Services.SecurityManager;
+using Core.Application.IServices.EmailManager;
+using Core.Application.IServices.SecurityManager;
 using Infrastructure.Identity.AspNetIdentity;
 using Infrastructure.Identity.Context;
 using Microsoft.AspNetCore.Http;
@@ -81,7 +81,7 @@ public class SecurityService(UserManager<ApplicationUser> userManager,
         );
             newUser.IsBlocked = createUser.IsBlocked;
             newUser.IsDeleted = createUser.IsDeleted;
-            newUser.CreatedById = createUser.CreatedById;
+            newUser.CreatedBy = createUser.CreatedBy;
             // Pass the cancellationToken to async methods if possible
             var result = await _userManager.CreateAsync(newUser, createUser.Password);
             cancellationToken.ThrowIfCancellationRequested();
@@ -123,7 +123,7 @@ public class SecurityService(UserManager<ApplicationUser> userManager,
     {
         try
         {
-            var user = await _userManager.FindByIdAsync(updateUser.UserId);
+            var user = await _userManager.FindByIdAsync(updateUser.UserId.ToString());
             if (user == null)
             {
                 return Result<UserDTO>.Failure(
@@ -137,7 +137,7 @@ public class SecurityService(UserManager<ApplicationUser> userManager,
             user.EmailConfirmed = updateUser.EmailConfirmed;
             user.IsBlocked = updateUser.IsBlocked;
             user.IsDeleted = updateUser.IsDeleted;
-            user.UpdatedById = updateUser.UpdatedById;
+            user.ModifiedBy = updateUser.ModifiedBy;
 
             var result = await _userManager.UpdateAsync(user);
 
@@ -367,7 +367,7 @@ public class SecurityService(UserManager<ApplicationUser> userManager,
     //    return result;
     //}
 
-    public async Task<IdentityResult> UpdateRole(UpdateRoleDto editRole)
+    public async Task<IdentityResult> UpdateRole(UpdateRoleDTO editRole)
     {
         var role = await _roleManager.FindByIdAsync(editRole.Id);
         if (role != null)

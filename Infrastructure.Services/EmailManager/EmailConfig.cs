@@ -1,5 +1,5 @@
 ﻿//using Core.Application.Common.Settings;
-using Core.Application.Services.EmailManager;
+using Core.Application.IServices.EmailManager;
 using Infrastructure.Services.EmailManager;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;

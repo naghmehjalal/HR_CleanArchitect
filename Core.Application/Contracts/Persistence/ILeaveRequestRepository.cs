@@ -3,5 +3,4 @@ namespace Core.Application.Contracts.Persistence;
 
 public interface ILeaveRequestRepository : IGenericRepository<LeaveRequest>
 {
-    Task CreateAsync(LeaveRequest leave, CancellationToken cancellationToken);
 }

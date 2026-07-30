@@ -1,4 +1,4 @@
-﻿using Core.Domain.Entities.Leave_Management;
+﻿using Core.Domain.Entities.Leaves;
 using Infrastructure.Persistence.Common;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;

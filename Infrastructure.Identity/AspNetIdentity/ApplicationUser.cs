@@ -17,4 +17,16 @@ public class ApplicationUser : IdentityUser<Guid>, IAuditableEntity
     public DateTimeOffset? DeletedAtUtc { get; set; }
     public Guid? DeletedBy { get; set; }
     public bool IsDeleted { get; set; }
+
+    public ApplicationUser()
+    {
+        
+    }
+    public ApplicationUser(string Email,string UserName, string FirstName, string LastName)
+    {
+        this.Email = Email;
+        this.UserName = UserName;
+        this.FirstName = FirstName;
+        this.LastName = LastName;
+    }
 }

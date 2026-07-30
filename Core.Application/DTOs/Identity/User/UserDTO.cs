@@ -1,8 +1,8 @@
 ﻿namespace Core.Application.DTOs.Identity.User;
 public class UserDTO : BaseUserDTO
 {
-    public string UserId { get; init; } = default!;
-    public string? CreatedById { get; init; }
+    public Guid UserId { get; init; } = default!;
+    public Guid? CreatedById { get; init; }
 
     public UserDTO()
     {

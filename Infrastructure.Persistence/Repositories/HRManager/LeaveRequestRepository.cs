@@ -1,6 +1,6 @@
 ﻿using Core.Application.Contracts.Persistence;
 using Core.Application.IServices.SecurityManager;
-using Core.Domain.Entities.Leave_Management;
+using Core.Domain.Entities.Leaves;
 using Infrastructure.Persistence.Context;
 namespace Infrastructure.Persistence.Repositories.HRManager;
 public class LeaveRequestRepository : GenericRepository<LeaveRequest>, ILeaveRequestRepository

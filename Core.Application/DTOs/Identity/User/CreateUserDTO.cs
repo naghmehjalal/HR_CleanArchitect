@@ -2,6 +2,6 @@
 
 public class CreateUserDTO : BaseUserDTO
 {
-    public string? CreatedById { get; init; }
+    public Guid? CreatedBy { get; init; }
     public DateTime? CreatedAt { get; set; }
 }

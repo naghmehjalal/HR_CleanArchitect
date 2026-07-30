@@ -1,4 +1,4 @@
-﻿using Core.Application.Services.SecurityManager;
+﻿using Core.Application.IServices.SecurityManager;
 
 namespace Infrastructure.Identity.SecurityManager
 {

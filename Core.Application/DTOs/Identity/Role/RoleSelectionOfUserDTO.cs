@@ -6,7 +6,7 @@ namespace Core.Application.DTOs.Identity.Role
 {
     public class RoleSelectionOfUserDTO
     {
-        public RoleSelectionOfUserDTO(string userId, List<RoleSelectionDTO> roleSelectionDTOs)
+        public RoleSelectionOfUserDTO(Guid userId, List<RoleSelectionDTO> roleSelectionDTOs)
         {
             UserId = userId;
             roleSelections = roleSelectionDTOs;
@@ -17,7 +17,7 @@ namespace Core.Application.DTOs.Identity.Role
             roleSelections = new List<RoleSelectionDTO>();
         }
 
-        public string UserId { get; set; }
+        public Guid UserId { get; set; }
         public string? UserName { get; set; }
         public List<RoleSelectionDTO>? roleSelections { get; set; }
     }

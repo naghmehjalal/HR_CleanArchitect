@@ -1,4 +1,4 @@
-﻿using Core.Application.Services.EmailManager;
+﻿using Core.Application.IServices.EmailManager;
 using MailKit.Net.Smtp;
 using Microsoft.Extensions.Options;
 using MimeKit;
