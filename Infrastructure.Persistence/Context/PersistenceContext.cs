@@ -8,11 +8,17 @@ using Microsoft.EntityFrameworkCore;
 namespace Infrastructure.Persistence.Context;
 public class PersistenceContext : DbContext
 {
-    private readonly ICurrentUserService _currentUser;
-    public PersistenceContext(DbContextOptions<PersistenceContext> options, ICurrentUserService currentUser)
-        : base(options)
+    //private readonly ICurrentUserService _currentUser;
+    //public PersistenceContext(DbContextOptions<PersistenceContext> options, ICurrentUserService currentUser)
+    //    : base(options)
+    //{
+    //    _currentUser = currentUser;
+    //}
+
+    public PersistenceContext(
+    DbContextOptions<PersistenceContext> options)
+    : base(options)
     {
-        _currentUser = currentUser;
     }
 
     public DbSet<Employee> Employees { get; set; }

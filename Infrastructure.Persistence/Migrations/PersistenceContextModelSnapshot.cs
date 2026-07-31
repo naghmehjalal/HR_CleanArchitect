@@ -17,7 +17,7 @@ namespace Infrastructure.Persistence.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "10.0.9")
+                .HasAnnotation("ProductVersion", "10.0.10")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -51,6 +51,7 @@ namespace Infrastructure.Persistence.Migrations
                         .HasColumnType("nvarchar(255)");
 
                     b.Property<string>("FirstName")
+                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -63,6 +64,7 @@ namespace Infrastructure.Persistence.Migrations
                         .HasDefaultValue(false);
 
                     b.Property<string>("LastName")
+                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("nvarchar(255)");
 
@@ -76,6 +78,12 @@ namespace Infrastructure.Persistence.Migrations
                     b.Property<string>("PhoneNumber")
                         .HasMaxLength(20)
                         .HasColumnType("nvarchar(20)");
+
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
 
                     b.HasKey("Id");
 
@@ -143,7 +151,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.ToTable("EmployeePositions");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Leave_Management.LeaveRequest", b =>
+            modelBuilder.Entity("Core.Domain.Entities.Leaves.LeaveRequest", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
@@ -472,7 +480,7 @@ namespace Infrastructure.Persistence.Migrations
                     b.Navigation("Position");
                 });
 
-            modelBuilder.Entity("Core.Domain.Entities.Leave_Management.LeaveRequest", b =>
+            modelBuilder.Entity("Core.Domain.Entities.Leaves.LeaveRequest", b =>
                 {
                     b.HasOne("Core.Domain.Entities.Employees.Employee", "Employee")
                         .WithMany("LeaveRequests")

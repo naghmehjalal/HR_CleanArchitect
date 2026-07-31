@@ -24,6 +24,13 @@ public static  class DependencyInjection
         services.AddScoped(typeof(IGenericRepository<>),typeof(GenericRepository<>));
         //-----------------------------
         services.AddScoped<IDegreeRepository, DegreeRepository>();
+        services.AddScoped<IDepartmentRepository, DepartmentRepository>();
+        services.AddScoped<IEducationRepository, EducationRepository>();
+        services.AddScoped<IEmployeePositionRepository, EmployeePositionRepository>();
+        services.AddScoped<IEmployeeRepository, EmployeeRepository>();
+        services.AddScoped<ILeaveRequestRepository, LeaveRequestRepository>();
+        services.AddScoped<ILeaveTypeRepository, LeaveTypeRepository>();
+        services.AddScoped<IPositionRepository, PositionRepository>();
         //-----------------------------
         return services;
     }

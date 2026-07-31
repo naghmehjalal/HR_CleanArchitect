@@ -2,12 +2,11 @@
 using Infrastructure.Services.EmailManager;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-
 namespace Infrastructure.Services;
 
-public static class ServiseServicesRegistration
+public static class DependencyInjection
 {
-    public static IServiceCollection ConfigureServiseServices(this IServiceCollection services
+    public static IServiceCollection AddServiseServices(this IServiceCollection services
        , IConfiguration configuration)
     {
         services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));

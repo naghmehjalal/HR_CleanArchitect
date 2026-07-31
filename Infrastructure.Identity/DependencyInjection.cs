@@ -9,9 +9,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace Infrastructure.Identity;
 
-public static class IdentityServicesRegistration
+public static class DependencyInjection
 {
-    public static IServiceCollection ConfigureIdentityServices(this IServiceCollection services
+    public static IServiceCollection AddIdentityServices(this IServiceCollection services
         , IConfiguration configuration)
     {
         services.AddDbContext<SecurityContext>(options =>
@@ -37,6 +37,8 @@ public static class IdentityServicesRegistration
         })
         .AddEntityFrameworkStores<SecurityContext>()
         .AddDefaultTokenProviders();
+
+        services.AddHttpContextAccessor();
 
         services.AddScoped<ISecurityService, SecurityService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
