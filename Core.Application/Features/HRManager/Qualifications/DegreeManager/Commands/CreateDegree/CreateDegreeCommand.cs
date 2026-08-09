@@ -2,7 +2,7 @@
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.CreateDegree;
 
-public class CreateDegreeCommand : IRequest<BaseCommandResponse>
+public class CreateDegreeCommand : IRequest<Result<Guid>>
 {
     public CreateDegreeDTO CreateDegreeDTO { get; set; } = null!;
 }

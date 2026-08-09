@@ -1,9 +1,7 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
-
 namespace Core.Application.Features.HRManager.Employees.Employee.Commands.UpdateEmployee
 {
-    public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeCommand, BaseCommandResponse>
+    public class UpdateEmployeeCommandHandler : IRequestHandler<UpdateEmployeeCommand, Result>
     {
         private readonly IEmployeeRepository _repository;
         private readonly IMapper _mapper;
@@ -17,41 +15,21 @@ namespace Core.Application.Features.HRManager.Employees.Employee.Commands.Update
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<BaseCommandResponse> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
+        public async Task<Result> Handle(UpdateEmployeeCommand request, CancellationToken cancellationToken)
         {
             var validator = new UpdateEmployeeCommandValidator();
-            var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+            var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
-            if (!validatorResult.IsValid)
-            {
-                return new BaseCommandResponse
-                {
-                    Success = false,
-                    Message = UpdateFailed,
-                    Errors = validatorResult.Errors
-                            .Select(x => x.ErrorMessage)
-                            .ToList()
-                };
-            }
+            if (!validationResult.IsValid)
+                return Result<Guid>.Failure( Error.Validation("UpdateEmployeeCommand", validationResult));
 
-            var existingEmployee = await _repository.GetByIdAsync(request.UpdateEmployeeDTO.Id);
+            var existingEmployee = await _repository.GetByIdAsync(request.Id);
             if (existingEmployee == null)
-            {
-                return new BaseCommandResponse
-                {
-                    Success = false,
-                    Message = NotFound
-                };
-            }
-
+                    return Result<Guid>.Failure(Error.NotFound("UpdateEmployeeCommand", request.Id));
+       
             _mapper.Map(request.UpdateEmployeeDTO, existingEmployee);
             await _unitOfWork.SaveAsync(cancellationToken);
-            return new BaseCommandResponse
-            {
-                Success = true,
-                Message = UpdateSuccess,
-                Id = existingEmployee.Id
-            };
+            return Result<Guid>.Success();
         }
     }
 }

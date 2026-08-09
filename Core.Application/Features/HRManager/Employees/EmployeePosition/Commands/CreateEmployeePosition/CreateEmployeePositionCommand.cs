@@ -2,7 +2,7 @@
 
 namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Commands.CreateEmployeePosition
 {
-    public class CreateEmployeePositionCommand : IRequest<BaseCommandResponse>
+    public class CreateEmployeePositionCommand : IRequest<Result<Guid>>
     {
         public CreateEmployeePositionDTO CreateEmployeePositionDTO { get; set; } = null!;
     }

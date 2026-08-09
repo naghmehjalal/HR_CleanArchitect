@@ -1,9 +1,7 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
-
 namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.DeleteEducation;
 
-public class DeleteEducationCommandHandler : IRequestHandler<DeleteEducationCommand, BaseCommandResponse>
+public class DeleteEducationCommandHandler : IRequestHandler<DeleteEducationCommand, Result>
 {
     private readonly IEducationRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
@@ -15,41 +13,22 @@ public class DeleteEducationCommandHandler : IRequestHandler<DeleteEducationComm
         _repository = repository;
         _unitOfWork = unitOfWork;
     }
-    public async Task<BaseCommandResponse> Handle(DeleteEducationCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteEducationCommand request, CancellationToken cancellationToken)
     {
         var validator = new DeleteEducationCommandValidator();
-
         var validationResult = await validator.ValidateAsync(
             request,
             cancellationToken);
 
         if (!validationResult.IsValid)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = ValidationFailed,
-                Errors = validationResult.Errors
-                    .Select(x => x.ErrorMessage)
-                    .ToList()
-            };
-        }
+            return Result.Failure(Error.Validation("DeleteEducationCommand", validationResult));
+
         var existingEducation = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingEducation is null)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = NotFound
-            };
-        }
+            return Result.Failure(Error.NotFound("DeleteEducationCommand", request.Id));
+
         await _repository.DeleteAsync(existingEducation, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
-        return new BaseCommandResponse
-        {
-            Success = true,
-            Message = DeleteSuccess,
-            Id = existingEducation.Id
-        };
+        return Result.Success();
     }
 }

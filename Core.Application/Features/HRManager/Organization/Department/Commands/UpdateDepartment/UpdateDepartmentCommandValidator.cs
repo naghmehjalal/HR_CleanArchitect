@@ -10,7 +10,7 @@ public class UpdateDepartmentCommandValidator :AbstractValidator<UpdateDepartmen
            .NotNull()
            .WithMessage(ValidationMessages.Required);
 
-        RuleFor(x => x.UpdateDepartmentDTO.Id)
+        RuleFor(x => x.Id)
             .RequiredGuid();
 
         RuleFor(x => x.UpdateDepartmentDTO.Name)

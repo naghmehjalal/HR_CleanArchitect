@@ -2,8 +2,9 @@
 
 namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.UpdateEducation
 {
-    public class UpdateEducationCommand :IRequest<BaseCommandResponse>
+    public class UpdateEducationCommand :IRequest<Result>
     {
+        public Guid Id { get; set; }
         public UpdateEducationDTO UpdateEducationDTO { get; set; } = null!;
     }
 }

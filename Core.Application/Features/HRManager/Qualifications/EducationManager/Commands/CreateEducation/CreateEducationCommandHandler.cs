@@ -1,10 +1,9 @@
 ﻿using Core.Application.Contracts;
 using Core.Domain.Entities.Qualifications;
-using static Core.Application.Responses.ResponseMessages;
 
 namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.CreateEducation
 {
-    public class CreateEducationCommandHandler : IRequestHandler<CreateEducationCommand, BaseCommandResponse>
+    public class CreateEducationCommandHandler : IRequestHandler<CreateEducationCommand, Result<Guid>>
     {
         private readonly IEducationRepository _repository;
         private readonly IMapper _mapper;
@@ -12,38 +11,28 @@ namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Co
 
         public CreateEducationCommandHandler(IEducationRepository repository
             , IMapper mapper
-            ,IUnitOfWork unitOfWork)
+            , IUnitOfWork unitOfWork)
         {
-            _repository= repository;
-            _mapper= mapper;
-            _unitOfWork= unitOfWork;
+            _repository = repository;
+            _mapper = mapper;
+            _unitOfWork = unitOfWork;
         }
 
-        public async Task<BaseCommandResponse> Handle(CreateEducationCommand request, CancellationToken cancellationToken)
+        public async Task<Result<Guid>> Handle(CreateEducationCommand request, CancellationToken cancellationToken)
         {
             var validator = new CreateEducationCommandValidator();
             var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
             if (!validationResult.IsValid)
             {
-                return new BaseCommandResponse
-                {
-                    Success = false,
-                    Message = CreateFailed,
-                    Errors = validationResult.Errors
-                        .Select(x => x.ErrorMessage)
-                        .ToList()
-                };
+                return Result<Guid>.Failure(
+        Error.Validation("CreatePositionCommand", validationResult));
             }
             var education = _mapper.Map<Education>(request.CreateEducationDTO);
             await _repository.CreateAsync(education, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);
-            return new BaseCommandResponse
-            {
-                Success = true,
-                Message = CreateSuccess,
-                Id = education.Id
-            };
+
+            return Result<Guid>.Success(education.Id);
         }
     }
 }

@@ -7,7 +7,7 @@ namespace Core.Application.Features.HRManager.Employees.Employee.Commands.Update
         public UpdateEmployeeCommandValidator()
         {
             RuleFor(x => x.UpdateEmployeeDTO).NotNull().WithMessage(ValidationMessages.Required);
-            RuleFor(x => x.UpdateEmployeeDTO.Id).NotEmpty().RequiredGuid();
+            RuleFor(x => x.Id).NotEmpty().RequiredGuid();
             RuleFor(x => x.UpdateEmployeeDTO.FirstName).NotEmpty().NameRules();
             RuleFor(x => x.UpdateEmployeeDTO.LastName).NotEmpty().NameRules();
             RuleFor(x => x.UpdateEmployeeDTO.PhoneNumber).PhoneNumberRules();

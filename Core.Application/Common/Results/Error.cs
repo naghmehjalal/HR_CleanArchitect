@@ -35,12 +35,15 @@ public sealed class Error
     }
     public static Error NotFound(string code, string message)
         => new(code, message, ErrorType.NotFound);
+    public static Error NotFound(string name, object id)
+    => new($"{name}.NotFound",$"{name} ({id}) was not found", ErrorType.NotFound);
+
     public static Error Conflict(string code, string message)
         => new(code, message, ErrorType.Conflict);
     public static Error Forbidden(string code, string message)
         => new(code, message, ErrorType.Forbidden);
     public static Error Cancel(string code, string message)
-           => new(code, message, ErrorType.Cancel);
+           => new(code, message, ErrorType.Cancelled);
     public static Error Unexpected(string code, string message)
               => new(code, message, ErrorType.Unexpected);
 }

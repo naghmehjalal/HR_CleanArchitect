@@ -1,10 +1,7 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
-
-
 namespace Core.Application.Features.HRManager.Organization.Department.Commands.UpdateDepartment
 {
-    public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, BaseCommandResponse>
+    public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, Result>
     {
         private readonly IDepartmentRepository _repository;
         private readonly IMapper _mapper;
@@ -18,42 +15,21 @@ namespace Core.Application.Features.HRManager.Organization.Department.Commands.U
             _unitOfWork = unitOfWork;
         }
 
-        public async Task<BaseCommandResponse> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
+        public async Task<Result> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
         {
-
             var validator = new UpdateDepartmentCommandValidator();
             var validatorResult = await validator.ValidateAsync(request, cancellationToken);
 
             if (!validatorResult.IsValid)
-            {
-                return new BaseCommandResponse
-                {
-                    Success = false,
-                    Message = UpdateFailed,
-                    Errors = validatorResult.Errors
-                            .Select(x => x.ErrorMessage)
-                            .ToList()
-                };
-            }
+                return Result<Guid>.Failure(Error.Validation("UpdateDepartmentCommand", validatorResult));
 
-            var existingDepartment = await _repository.GetByIdAsync(request.UpdateDepartmentDTO.Id);
+            var existingDepartment = await _repository.GetByIdAsync(request.Id);
             if (existingDepartment == null)
-            {
-                return new BaseCommandResponse
-                {
-                    Success = false,
-                    Message = NotFound
-                };
-            }
+                return Result<Guid>.Failure(Error.NotFound("UpdateDepartmentCommand", request.Id));
 
             _mapper.Map(request.UpdateDepartmentDTO, existingDepartment);
             await _unitOfWork.SaveAsync(cancellationToken);
-            return new BaseCommandResponse
-            {
-                Success = true,
-                Message = UpdateSuccess,
-                Id = existingDepartment.Id
-            };
+            return Result<Guid>.Success();
         }
     }
 }

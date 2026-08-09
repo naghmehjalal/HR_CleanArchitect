@@ -7,6 +7,6 @@ public enum ErrorType
     Forbidden,
     Unauthorized,
     Failure,
-    Cancel, 
+    Cancelled, 
     Unexpected
 }

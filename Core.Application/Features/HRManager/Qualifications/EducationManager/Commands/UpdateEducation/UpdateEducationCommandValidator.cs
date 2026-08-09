@@ -8,7 +8,7 @@ public class UpdateEducationCommandValidator :AbstractValidator<UpdateEducationC
            .NotNull()
            .WithMessage(ValidationMessages.Required);
 
-        RuleFor(x => x.UpdateEducationDTO.Id)
+        RuleFor(x => x.Id)
            .RequiredGuid();
 
         RuleFor(x => x.UpdateEducationDTO.Institute)

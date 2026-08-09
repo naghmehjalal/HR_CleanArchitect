@@ -1,10 +1,9 @@
 ﻿using Core.Application.Contracts;
 using Core.Domain.Entities.Qualifications;
-using static Core.Application.Responses.ResponseMessages;
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.CreateDegree;
 
-public class CreateDegreeCommandHandler : IRequestHandler<CreateDegreeCommand, BaseCommandResponse>
+public class CreateDegreeCommandHandler : IRequestHandler<CreateDegreeCommand, Result<Guid>>
 {
     private readonly IDegreeRepository _repository;
     private readonly IMapper _mapper;
@@ -16,31 +15,21 @@ public class CreateDegreeCommandHandler : IRequestHandler<CreateDegreeCommand, B
         _mapper = mapper;
         _unitOfWork = unitOfWork;
     }
-    public async Task<BaseCommandResponse> Handle(CreateDegreeCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreateDegreeCommand request, CancellationToken cancellationToken)
     {
         var validator = new CreateDegreeCommandValidator();
         var validationResult = await validator.ValidateAsync(request, cancellationToken);
        
         if (!validationResult.IsValid)
         {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = CreateFailed,
-                Errors = validationResult.Errors
-                    .Select(x => x.ErrorMessage)
-                    .ToList()
-            };
+            return Result<Guid>.Failure(
+           Error.Validation("CreateDegreeCommand", validationResult));
         }
 
         var degree = _mapper.Map<Degree>(request.CreateDegreeDTO);
         await _repository.CreateAsync(degree, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
-        return new BaseCommandResponse
-        {
-            Success = true,
-            Message = CreateSuccess,
-            Id = degree.Id
-        };
+
+        return Result<Guid>.Success(degree.Id);
     }
 }

@@ -4,10 +4,10 @@ namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Qu
 {
     public class GetEducationListQueryHandler : IRequestHandler<GetEducationListQuery,IReadOnlyList<EducationListDTO>>
     {
-        private readonly IDegreeRepository _repository;
+        private readonly IEducationRepository _repository;
         private readonly IMapper _mapper;
 
-        public GetEducationListQueryHandler(IDegreeRepository repository
+        public GetEducationListQueryHandler(IEducationRepository repository
             , IMapper mapper)
         {
             _repository = repository;

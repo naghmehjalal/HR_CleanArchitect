@@ -1,8 +1,6 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
-
 namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.UpdateEducation;
-public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationCommand,BaseCommandResponse>
+public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationCommand, Result>
 {
     private readonly IEducationRepository _repository;
     private readonly IMapper _mapper;
@@ -16,39 +14,20 @@ public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationComm
         _mapper = mapper;
         _unitOfWork = unitOfWork;
     }
-    public async Task<BaseCommandResponse> Handle(UpdateEducationCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(UpdateEducationCommand request, CancellationToken cancellationToken)
     {
         var validator = new UpdateEducationCommandValidator();
         var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
         if (!validationResult.IsValid)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = UpdateFailed,
-                Errors = validationResult.Errors
-                    .Select(x => x.ErrorMessage)
-                    .ToList()
-            };
-        }
+            return Result<Guid>.Failure(Error.Validation("UpdateEducationCommand", validationResult));
 
-        var existingEducation = await _repository.GetByIdAsync(request.UpdateEducationDTO.Id, cancellationToken);
+        var existingEducation = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingEducation == null)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = NotFound
-            };
-        }
+            return Result<Guid>.Failure(Error.NotFound("UpdateEducationCommand", request.Id));
+
         _mapper.Map(request.UpdateEducationDTO, existingEducation);
         await _unitOfWork.SaveAsync(cancellationToken);
-        return new BaseCommandResponse
-        {
-            Success = true,
-            Message = UpdateSuccess,
-            Id = existingEducation.Id
-        };
+        return Result<Guid>.Success();
     }
 }

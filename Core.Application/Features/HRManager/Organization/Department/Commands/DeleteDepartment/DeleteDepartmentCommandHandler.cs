@@ -1,9 +1,8 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
 
 namespace Core.Application.Features.HRManager.Organization.Department.Commands.DeleteDepartment;
 
-public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCommand, BaseCommandResponse>
+public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCommand, Result>
 {
     private readonly IDepartmentRepository _repository;
     private readonly IMapper _mapper;
@@ -17,39 +16,22 @@ public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCo
         _unitOfWork=unitOfWork;
     }
 
-    public async Task<BaseCommandResponse> Handle(DeleteDepartmentCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteDepartmentCommand request, CancellationToken cancellationToken)
     {
         var validator = new DeleteDepartmentCommandValidator();
         var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
         if (!validationResult.IsValid)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = ValidationFailed,
-                Errors = validationResult.Errors
-                    .Select(x => x.ErrorMessage)
-                    .ToList()
-            };
-        }
+            return Result.Failure(Error.Validation("DeleteDepartmentCommand", validationResult));
+
         var existingDepartment = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingDepartment is null)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = NotFound
-            };
-        }
+            return Result.Failure(Error.NotFound("DeleteDepartmentCommand", request.Id));
+
 
         await _repository.DeleteAsync(existingDepartment, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
-        return new BaseCommandResponse
-        {
-            Success = true,
-            Message = DeleteSuccess,
-            Id = existingDepartment.Id
-        };
+        return Result.Success();
+
     }
 }

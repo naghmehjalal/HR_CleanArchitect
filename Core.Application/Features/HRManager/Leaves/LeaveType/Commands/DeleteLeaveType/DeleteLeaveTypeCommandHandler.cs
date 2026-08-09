@@ -1,7 +1,6 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
 namespace Core.Application.Features.HRManager.Leaves.LeaveType.Commands.DeleteLeaveType;
-public class DeleteLeaveTypeCommandHandler : IRequestHandler<DeleteLeaveTypeCommand, BaseCommandResponse>
+public class DeleteLeaveTypeCommandHandler : IRequestHandler<DeleteLeaveTypeCommand, Result>
 {
     private readonly ILeaveTypeRepository _repository;
     private readonly IUnitOfWork _unitOfWork;
@@ -13,38 +12,19 @@ public class DeleteLeaveTypeCommandHandler : IRequestHandler<DeleteLeaveTypeComm
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<BaseCommandResponse> Handle(DeleteLeaveTypeCommand request, CancellationToken cancellationToken)
+    public async Task<Result> Handle(DeleteLeaveTypeCommand request, CancellationToken cancellationToken)
     {
         var validateor = new DeleteLeaveTypeCommandValidation();
         var validationResult = await validateor.ValidateAsync(request);
         if (!validationResult.IsValid)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = ValidationFailed,
-                Errors = validationResult.Errors
-                    .Select(x => x.ErrorMessage)
-                    .ToList()
-            };
-        }
+            return Result.Failure(Error.Validation("DeleteLeaveTypeCommand", validationResult));
+
         var existingLeave = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingLeave is null)
-        {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = NotFound
-            };
-        }
+            return Result.Failure(Error.NotFound("DeleteLeaveTypeCommand", request.Id));
 
         await _repository.DeleteAsync(existingLeave, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
-        return new BaseCommandResponse
-        {
-            Success = true,
-            Message = DeleteSuccess,
-            Id = existingLeave.Id
-        };
+        return Result.Success();
     }
 }

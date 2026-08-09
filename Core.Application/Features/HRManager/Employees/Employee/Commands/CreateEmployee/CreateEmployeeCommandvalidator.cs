@@ -6,9 +6,9 @@ namespace Core.Application.Features.HRManager.Employees.Employee.Commands.Create
     {
         public CreateEmployeeCommandvalidator()
         {
-            RuleFor(x => x.CreateEmployeeDTO).NotNull().WithMessage(ValidationMessages.Required);
-            RuleFor(x => x.CreateEmployeeDTO.FirstName).NotEmpty().NameRules();
-            RuleFor(x => x.CreateEmployeeDTO.LastName).NotEmpty().NameRules();
+            RuleFor(x => x.CreateEmployeeDTO).NotEmpty().WithMessage(ValidationMessages.Required);
+            RuleFor(x => x.CreateEmployeeDTO.FirstName).RequiredString().NameRules();
+            RuleFor(x => x.CreateEmployeeDTO.LastName).RequiredString().NameRules();
             RuleFor(x => x.CreateEmployeeDTO.PhoneNumber).PhoneNumberRules();
             RuleFor(x => x.CreateEmployeeDTO.Address).DescriptionRules();
             RuleFor(x => x.CreateEmployeeDTO.Email).EmailRules();

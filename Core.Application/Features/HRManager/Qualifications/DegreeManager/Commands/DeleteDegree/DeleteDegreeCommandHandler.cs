@@ -1,8 +1,7 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree
 {
-    public class DeleteDegreeCommandHandler : IRequestHandler<DeleteDegreeCommand, BaseCommandResponse>
+    public class DeleteDegreeCommandHandler : IRequestHandler<DeleteDegreeCommand, Result>
     {
 
         private readonly IDegreeRepository _repository;
@@ -14,43 +13,23 @@ namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Comma
            _unitOfWork = unitOfWork;
         }
 
-        public async Task<BaseCommandResponse> Handle(DeleteDegreeCommand request, CancellationToken cancellationToken)
+        public async Task<Result> Handle(DeleteDegreeCommand request, CancellationToken cancellationToken)
         {
             var validator = new DeleteDegreeCommandValidator();
-
             var validationResult = await validator.ValidateAsync(
                 request,
                 cancellationToken);
 
             if (!validationResult.IsValid)
-            {
-                return new BaseCommandResponse
-                {
-                    Success = false,
-                    Message = ValidationFailed,
-                    Errors = validationResult.Errors
-                        .Select(x => x.ErrorMessage)
-                        .ToList()
-                };
-            }
+                return Result.Failure(Error.Validation("DeleteDegreeCommand", validationResult));
+
             var existingDegree = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (existingDegree is null)
-            {
-                return new BaseCommandResponse
-                {
-                    Success = false,
-                    Message = NotFound
-                };
-            }
+                return Result.Failure(Error.NotFound("DeleteDegreeCommand", request.Id));
+
             await _repository.DeleteAsync(existingDegree, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);
-            return new BaseCommandResponse
-            {
-                Success = true,
-                Message = DeleteSuccess,
-                Id = existingDegree.Id
-            };
-
+            return Result.Success();
         }
     }
 }

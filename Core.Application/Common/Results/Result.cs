@@ -39,22 +39,3 @@ public class Result<T> : Result
 }
 
 
-//private static IActionResult MapError(Error error)
-//    {
-//        return error.Type switch
-//        {
-//            ErrorType.Validation => new BadRequestObjectResult(error),
-//            ErrorType.NotFound => new NotFoundObjectResult(error),
-//            ErrorType.Conflict => new ConflictObjectResult(error),
-//            ErrorType.Forbidden => new ForbidResult(),
-//            _ => new ObjectResult(error) { StatusCode = 500 }
-//        };
-//    }
-
-
-//var result = await _mediator.Send(command);
-
-//if (result.IsFailure)
-//    return MapError(result.Error!);
-
-//return Ok(result.Value);

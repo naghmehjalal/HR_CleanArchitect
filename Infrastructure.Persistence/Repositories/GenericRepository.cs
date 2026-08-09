@@ -43,9 +43,9 @@ public class GenericRepository<T> : IGenericRepository<T> where T : BaseEntity
     public async Task<T> GetByIdAsync(Guid id, CancellationToken cancellationToken = default)
     {
         var obj = await _context.Set<T>().FindAsync(id,cancellationToken);
-        if (obj == null)
-            throw new NotFoundException(nameof(T), id);
 
+        if (obj == null)
+            throw new NotFoundException(typeof(T).Name, id);
         return obj;
     }
 

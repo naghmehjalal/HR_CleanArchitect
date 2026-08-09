@@ -6,11 +6,9 @@ namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Qu
 {
     public class GetEducationByIdQueryHandler : IRequestHandler<GetEducationByIdQuery, EducationDetailsDTO>
     {
-
-        private readonly IDegreeRepository _repository;
+        private readonly IEducationRepository _repository;
         private readonly IMapper _mapper;
-
-        public GetEducationByIdQueryHandler(IDegreeRepository repository
+        public GetEducationByIdQueryHandler(IEducationRepository repository
             , IMapper mapper)
         {
             _repository = repository;

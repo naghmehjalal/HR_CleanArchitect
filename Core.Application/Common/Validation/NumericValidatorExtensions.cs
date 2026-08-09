@@ -5,7 +5,6 @@ public static class NumericValidatorExtensions
 this IRuleBuilder<T, string> ruleBuilder)
     {
         return ruleBuilder
-            .NotEmpty()
             .Matches(@"^\d+$")
             .WithMessage(ValidationMessages.NumericOnly);
     }
@@ -14,7 +13,6 @@ this IRuleBuilder<T, string> ruleBuilder)
     this IRuleBuilder<T, string?> ruleBuilder)
     {
         return ruleBuilder
-            .NotEmpty()
             .Matches(@"^(\+98|98|0)?9\d{9}$")
             .WithMessage(ValidationMessages.InvalidPhoneNumber);
     }

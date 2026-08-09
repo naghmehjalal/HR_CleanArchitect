@@ -6,7 +6,7 @@ namespace Infrastructure.Services;
 
 public static class DependencyInjection
 {
-    public static IServiceCollection AddServiseServices(this IServiceCollection services
+    public static IServiceCollection AddServiceServices(this IServiceCollection services
        , IConfiguration configuration)
     {
         services.Configure<EmailSettings>(configuration.GetSection("EmailSettings"));

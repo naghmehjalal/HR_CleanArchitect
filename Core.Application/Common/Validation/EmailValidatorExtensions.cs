@@ -6,7 +6,6 @@
     this IRuleBuilder<T, string?> ruleBuilder)
         {
             return ruleBuilder
-                .NotEmpty()
                 .EmailAddress()
                 .WithMessage(ValidationMessages.InvalidEmail);
         }

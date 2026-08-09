@@ -1,9 +1,7 @@
 ﻿using Core.Application.Contracts;
-using static Core.Application.Responses.ResponseMessages;
-
 namespace Core.Application.Features.HRManager.Organization.Position.Commands.CreatePosition;
 
-public class CreatePositionCommandHandler : IRequestHandler<CreatePositionCommand, BaseCommandResponse>
+public class CreatePositionCommandHandler : IRequestHandler<CreatePositionCommand, Result<Guid>>
 {
     private readonly IPositionRepository _repository;
     private readonly IMapper _mapper;
@@ -16,30 +14,21 @@ public class CreatePositionCommandHandler : IRequestHandler<CreatePositionComman
         _unitOfWork = unitOfWork;
     }
 
-    public async Task<BaseCommandResponse> Handle(CreatePositionCommand request, CancellationToken cancellationToken)
+    public async Task<Result<Guid>> Handle(CreatePositionCommand request, CancellationToken cancellationToken)
     {
         var validator = new CreatePositionCommandValidator();
         var validatorResult = await validator.ValidateAsync(request, cancellationToken);
         if (!validatorResult.IsValid)
         {
-            return new BaseCommandResponse
-            {
-                Success = false,
-                Message = CreateFailed,
-                Errors = validatorResult.Errors
-                        .Select(e => e.ErrorMessage)
-                        .ToList()
-            };
+            return Result<Guid>.Failure(
+            Error.Validation("CreatePositionCommand", validatorResult));
         }
 
         var position = _mapper.Map<Domain.Entities.Organization.Position>(request.CreatePositionDTO);
         await _repository.CreateAsync(position, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
-        return new BaseCommandResponse
-        {
-            Success = true,
-            Message = CreateSuccess,
-            Id = position.Id
-        };
+
+        return Result<Guid>.Success(position.Id);
+
     }
 }
