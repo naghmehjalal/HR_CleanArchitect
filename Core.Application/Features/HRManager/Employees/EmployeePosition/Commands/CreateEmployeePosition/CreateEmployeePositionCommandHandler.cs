@@ -24,24 +24,10 @@ public class CreateEmployeePositionCommandHandler : IRequestHandler<CreateEmploy
         {
             return Result<Guid>.Failure(
                                 Error.Validation("CreateEmployeePositionCommand", validationResult));
-            //return new BaseCommandResponse
-            //{
-            //    Success = false,
-            //    Message = CreateFailed,
-            //    Errors = validationResult.Errors
-            //    .Select(x => x.ErrorMessage)
-            //    .ToList()
-            //};
         }
         var employeePosition = _mapper.Map<Domain.Entities.Employees.EmployeePosition>(request.CreateEmployeePositionDTO);
         await _repository.CreateAsync(employeePosition, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
         return Result<Guid>.Success(employeePosition.Id);
-        //return new BaseCommandResponse
-        //{
-        //    Success = true,
-        //    Message = CreateSuccess,
-        //    Id = employeePosition.Id
-        //};
     }
 }

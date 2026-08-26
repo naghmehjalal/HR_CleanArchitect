@@ -10,7 +10,7 @@ public class UpdatePositionCommandValidator :AbstractValidator<UpdatePositionCom
 
         RuleFor(x => x.UpdatePositionDTO.Title)
                 .NameRules();
-        RuleFor(x => x.UpdatePositionDTO.Id)
+        RuleFor(x => x.Id)
                .RequiredGuid();
     }
 }

@@ -23,7 +23,7 @@ namespace Core.Application.Features.HRManager.Organization.Position.Commands.Upd
             if (!validatorResult.IsValid)
                 return Result<Guid>.Failure(Error.Validation("UpdatePositionCommand", validatorResult));
 
-            var existingPosition = await _repository.GetByIdAsync(request.UpdatePositionDTO.Id);
+            var existingPosition = await _repository.GetByIdAsync(request.Id);
             if (existingPosition == null)
                 return Result<Guid>.Failure(Error.NotFound("UpdatePositionCommand", request.Id));
 

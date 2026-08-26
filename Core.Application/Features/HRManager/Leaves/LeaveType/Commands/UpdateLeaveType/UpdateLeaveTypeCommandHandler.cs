@@ -23,7 +23,7 @@ namespace Core.Application.Features.HRManager.Leaves.LeaveType.Commands.UpdateLe
             if (!validatorResult.IsValid)
                 return Result<Guid>.Failure(Error.Validation("UpdateLeaveTypeCommand", validatorResult));
 
-            var existingLeave = await _repository.GetByIdAsync(request.UpdateLeaveTypeDTO.Id);
+            var existingLeave = await _repository.GetByIdAsync(request.Id);
             if (existingLeave == null)
                 return Result<Guid>.Failure(Error.NotFound("UpdateLeaveTypeCommand", request.Id));
 

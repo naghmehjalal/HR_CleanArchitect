@@ -5,7 +5,7 @@ public class UpdateLeaveTypeCommandValidator :AbstractValidator<UpdateLeaveTypeC
     public UpdateLeaveTypeCommandValidator()
     {
         RuleFor(x => x.UpdateLeaveTypeDTO).NotEmpty();
-        RuleFor(x => x.UpdateLeaveTypeDTO.Id).RequiredGuid();
+        RuleFor(x => x.Id).RequiredGuid();
         RuleFor(x => x.UpdateLeaveTypeDTO.Name).NameRules();
         RuleFor(x => x.UpdateLeaveTypeDTO.Description).DescriptionRules();
     }

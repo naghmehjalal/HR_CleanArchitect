@@ -18,7 +18,7 @@ public class GetPositionByIdQueryHandler : IRequestHandler<GetPositionByIdQuery,
 
     public async Task<PositionDetailsDTO> Handle(GetPositionByIdQuery request, CancellationToken cancellationToken)
     {
-        var position = _repository.GetByIdAsync(request.Id,cancellationToken);
+        var position = await _repository.GetByIdAsync(request.Id,cancellationToken);
         if (position == null)
             throw new NotFoundException(nameof(Position), request.Id);
 

@@ -6,7 +6,7 @@ public class UpdateLeaveRequestCommandValidation : AbstractValidator<UpdateLeave
     public UpdateLeaveRequestCommandValidation()
     {
         RuleFor(x => x.UpdateLeaveRequestDTO).NotEmpty();
-        RuleFor(x => x.UpdateLeaveRequestDTO.Id).RequiredGuid();
+        RuleFor(x => x.Id).RequiredGuid();
         RuleFor(x => x.UpdateLeaveRequestDTO.EmployeeId).RequiredGuid();
         RuleFor(x => x.UpdateLeaveRequestDTO.LeaveTypeId).RequiredGuid();
         RuleFor(x => x.UpdateLeaveRequestDTO.StartDate).NotEmpty();

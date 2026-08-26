@@ -20,37 +20,15 @@ namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Command
             var validationResult = await validateor.ValidateAsync(request);
 
             if (!validationResult.IsValid)
-            {
                 return Result.Failure(Error.Validation("DeleteEmployeePositionCommand", validationResult));
-                //return new BaseCommandResponse
-                //{
-                //    Success = false,
-                //    Message = ValidationFailed,
-                //    Errors = validationResult.Errors
-                //        .Select(x => x.ErrorMessage)
-                //        .ToList()
-                //};
-            }
+
             var existingEmployeePosition = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (existingEmployeePosition is null)
-            {
                 return Result.Failure(Error.NotFound("DeleteEmployeePositionCommand", request.Id));
-                //return new BaseCommandResponse
-                //{
-                //    Success = false,
-                //    Message = NotFound
-                //};
-            }
 
             await _repository.DeleteAsync(existingEmployeePosition, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);
             return Result.Success();
-            //return new BaseCommandResponse
-            //{
-            //    Success = true,
-            //    Message = DeleteSuccess,
-            //    Id = existingEmployeePosition.Id
-            //};
         }
     }
 }

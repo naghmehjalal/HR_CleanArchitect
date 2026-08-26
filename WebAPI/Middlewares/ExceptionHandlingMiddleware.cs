@@ -1,5 +1,4 @@
 ﻿using Core.Application.Exceptions;
-using System.Net;
 
 namespace WebAPI.Middlewares;
 
