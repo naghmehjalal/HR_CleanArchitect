@@ -10,10 +10,6 @@
     <Folder Include="Exceptions\" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="AutoMapper" Version="16.2.0" />
-  </ItemGroup>
-
 	<PropertyGroup>
 		<NuGetAudit>false</NuGetAudit>
 	</PropertyGroup>

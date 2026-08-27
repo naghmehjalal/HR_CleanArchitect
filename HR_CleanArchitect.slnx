@@ -11,7 +11,5 @@
     <Project Path="Infrastructure.Persistence/Infrastructure.Persistence.csproj" Id="7383708f-d6e1-4233-ac24-6e16ecda746c" />
     <Project Path="Infrastructure.Services/Infrastructure.Services.csproj" Id="1f62b915-d980-482a-a7d6-3098c5596894" />
   </Folder>
-  <Folder Name="/Presentation/">
-    <Project Path="Web.App/Web.App.csproj" Id="80822dcb-57ca-4173-8c42-380f6491c9f8" />
-  </Folder>
+  <Folder Name="/Presentation/" />
 </Solution>
