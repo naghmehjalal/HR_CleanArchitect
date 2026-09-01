@@ -1,6 +1,7 @@
 ﻿namespace Core.Domain.Enums;
-public enum Gender : int
+public enum Gender
 {
-    Femail = 0,
-    Male = 1
+    Unknown = 0,
+    Female = 1,
+    Male = 2
 }

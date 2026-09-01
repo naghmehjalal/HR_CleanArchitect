@@ -5,10 +5,6 @@
 		<ImplicitUsings>enable</ImplicitUsings>
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
-
-	<ItemGroup>
-	  <None Remove="DTOs\Identity\User\Validators\1h5a15kz.4tb~" />
-	</ItemGroup>
 	<ItemGroup>
 		<Folder Include="Common\Behaviors\" />
 		<Folder Include="Features\SecurityManager\Handlers\Queries\" />

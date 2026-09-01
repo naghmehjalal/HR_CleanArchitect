@@ -3,9 +3,7 @@ using Core.Domain.Common.Interfaces;
 using Infrastructure.Identity.AspNetIdentity;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
-
 namespace Infrastructure.Identity.Context;
-
 public class SecurityContext : IdentityDbContext<ApplicationUser, ApplicationRole, Guid>
 {
     private readonly ICurrentUserService _currentUser;
@@ -14,17 +12,15 @@ public class SecurityContext : IdentityDbContext<ApplicationUser, ApplicationRol
     {
         _currentUser = currentUser;
     }
-
     protected override void OnModelCreating(ModelBuilder builder)
     {
         base.OnModelCreating(builder);
 
         builder.ApplyConfigurationsFromAssembly(typeof(SecurityContext).Assembly);
     }
-
     public override Task<int> SaveChangesAsync(CancellationToken cancellationToken = default)
     {
-        var now = DateTime.UtcNow;
+        var now = DateTimeOffset.UtcNow;
         var userId = _currentUser.UserId;
 
         foreach (var entry in ChangeTracker.Entries<IAuditableEntity>())
@@ -52,7 +48,7 @@ public class SecurityContext : IdentityDbContext<ApplicationUser, ApplicationRol
     }
     public override int SaveChanges()
     {
-        var now = DateTime.UtcNow;
+        var now = DateTimeOffset.UtcNow;
         var userId = _currentUser.UserId;
 
         foreach (var entry in ChangeTracker.Entries<IAuditableEntity>())

@@ -25,16 +25,12 @@ public class UserConfiguration : IEntityTypeConfiguration<ApplicationUser>
         builder.Property(u => u.IsDeleted);
         builder.Property(u => u.IsBlocked);
 
-        builder.Property(u => u.CreatedBy);
-  
         builder.Property(u => u.CreatedBy)
-            .HasMaxLength(UserIdConsts.MaxLength)
-            .IsRequired(false);
+           .IsRequired(false);
 
         builder.Property(u => u.ModifiedAtUtc);
 
         builder.Property(u => u.ModifiedBy)
-            .HasMaxLength(UserIdConsts.MaxLength)
             .IsRequired(false);
 
         builder.HasIndex(u => u.UserName);
@@ -50,9 +46,11 @@ public class UserConfiguration : IEntityTypeConfiguration<ApplicationUser>
             NormalizedEmail = "ADMIN@LOCALHOST.COM",
             EmailConfirmed = true,
             FirstName = DefaultSetting.DefaultUser,
+            LastName = DefaultSetting.DefaultUser,
             PasswordHash = "AQAAAAIAAYagAAAAEFXmZJ3yNw/rFHMiFs4ZDnZl0yGLWKC5GkT2XhYJm6TBqLFpDK4Danvuhq0e9BYvsg==",
             SecurityStamp = "2bcfc86d-56bc-45b2-b62b-01690f2a756b",
-            ConcurrencyStamp = "2bcfc86d-56bc-45b2-b62b-01690f2a756b"
+            ConcurrencyStamp = "2bcfc86d-56bc-45b2-b62b-01690f2a756b",
+            IsDeleted = false
         };
 
        // adminUser.PasswordHash = hasher.HashPassword(adminUser, "P@ssword1");

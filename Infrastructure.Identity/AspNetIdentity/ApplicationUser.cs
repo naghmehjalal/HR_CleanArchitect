@@ -8,7 +8,7 @@ public class ApplicationUser : IdentityUser<Guid>, IAuditableEntity
     public string? FirstName { get; set; }
     public string? LastName { get; set; }
     public Gender Gender { get; set; } 
-    public bool IsBlocked { get; set; } = false;
+    public bool IsBlocked { get; set; } 
     //------------------------------------------
     public DateTimeOffset CreatedAtUtc { get; set; }
     public Guid? CreatedBy { get; set; }
@@ -22,11 +22,15 @@ public class ApplicationUser : IdentityUser<Guid>, IAuditableEntity
     {
         
     }
-    public ApplicationUser(string Email,string UserName, string FirstName, string LastName)
+    public ApplicationUser(
+        string email,
+        string userName,
+        string? firstName,
+        string? lastName)
     {
-        this.Email = Email;
-        this.UserName = UserName;
-        this.FirstName = FirstName;
-        this.LastName = LastName;
+        Email = email;
+        UserName = userName;
+        FirstName = firstName;
+        LastName = lastName;
     }
 }

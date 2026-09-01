@@ -27,155 +27,7 @@ public class SecurityService(UserManager<ApplicationUser> userManager,
     private readonly SecurityContext _appDbContext = appDbContex;
     private readonly IEmailService _emailService = emailService;
     private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
-
-    public async Task<Result<bool>> SoftDeleteUser(string userId, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var user = await _userManager.FindByIdAsync(userId);
-            if (user == null)
-            {
-                return Result<bool>.Failure(
-                   Error.NotFound("User.SoftDeleteUser", $"User with id '{userId}' was not found."));
-            }
-
-            // Pass the cancellationToken to async methods if possible
-            user.IsDeleted = true;
-            var result = await _userManager.UpdateAsync(user);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (!result.Succeeded)
-            {
-                var message = string.Join(", ",
-                result.Errors.Select(e => e.Description));
-
-                return Result<bool>.Failure(
-                    Error.Unexpected("User.SoftDeleteUser", message));
-            }
-            return Result<bool>.Success(true);
-        }
-        catch (OperationCanceledException)
-        {
-            var message = "Operation was canceled.";
-            return Result<bool>.Failure(
-                Error.Cancel("User.SoftDeleteUser", message));
-        }
-        catch (Exception ex)
-        {
-            // Optional: log the exception
-            var message = $"Unexpected error: {ex.Message}";
-            return Result<bool>.Failure(
-                 Error.Unexpected("User.SoftDeleteUser", message));
-        }
-    }
-    public async Task<Result<UserDTO>> CreateUser(CreateUserDTO createUser, CancellationToken cancellationToken)
-    {
-        try
-        {
-            // var newUser = _mapper.Map<ApplicationUser>(createUser);
-            var newUser = new ApplicationUser(
-            createUser.Email,
-            createUser.UserName,
-            createUser.FirstName,
-            createUser.LastName
-        );
-            newUser.IsBlocked = createUser.IsBlocked;
-            newUser.IsDeleted = createUser.IsDeleted;
-            newUser.CreatedBy = createUser.CreatedBy;
-            // Pass the cancellationToken to async methods if possible
-            var result = await _userManager.CreateAsync(newUser, createUser.Password);
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (!result.Succeeded)
-            {
-                var message = string.Join(", ", result.Errors.Select(e => e.Description));
-                return Result<UserDTO>.Failure(
-                    Error.Unexpected("User.CreateUser", message));
-            }
-
-            var userDto = new UserDTO
-            {
-                UserId = newUser.Id,
-                Email = newUser.Email,
-                FirstName = newUser.FirstName,
-                LastName = newUser.LastName,
-                EmailConfirmed = newUser.EmailConfirmed,
-                IsBlocked = newUser.IsBlocked,
-                IsDeleted = newUser.IsDeleted,
-            };
-
-            return Result<UserDTO>.Success(userDto);
-        }
-        catch (OperationCanceledException)
-        {
-            var message = "Operation was canceled.";
-            return Result<UserDTO>.Failure(
-                Error.Cancel("User.CreateUser", message));
-        }
-        catch (Exception ex)
-        {
-            var message = $"Unexpected error: {ex.Message}";
-            return Result<UserDTO>.Failure(
-                 Error.Unexpected("User.CreateUser", message));
-        }
-    }
-    public async Task<Result<UserDTO>> UpdateUser(UpdateUserDTO updateUser, CancellationToken cancellationToken)
-    {
-        try
-        {
-            var user = await _userManager.FindByIdAsync(updateUser.UserId.ToString());
-            if (user == null)
-            {
-                return Result<UserDTO>.Failure(
-                       Error.NotFound("User.SoftDeleteUser", $"User with id '{updateUser.UserId}' was not found."));
-            }
-
-            // Pass the cancellationToken to async methods if possible
-            user.FirstName = updateUser.FirstName;
-            user.LastName = updateUser.LastName;
-            user.Email = updateUser.Email;
-            user.EmailConfirmed = updateUser.EmailConfirmed;
-            user.IsBlocked = updateUser.IsBlocked;
-            user.IsDeleted = updateUser.IsDeleted;
-            user.ModifiedBy = updateUser.ModifiedBy;
-
-            var result = await _userManager.UpdateAsync(user);
-
-            cancellationToken.ThrowIfCancellationRequested();
-
-            if (!result.Succeeded)
-            {
-                var message = string.Join(", ", result.Errors.Select(e => e.Description));
-                return Result<UserDTO>.Failure(
-                    Error.Unexpected("User.UpdateUser", message));
-            }
-
-            var userDto = new UserDTO
-            {
-                UserId = user.Id,
-                Email = user.Email,
-                FirstName = user.FirstName,
-                LastName = user.LastName,
-                EmailConfirmed = user.EmailConfirmed,
-                IsBlocked = user.IsBlocked,
-                IsDeleted = user.IsDeleted,
-            };
-            return Result<UserDTO>.Success(userDto);
-        }
-        catch (OperationCanceledException)
-        {
-            var message = "Operation was canceled.";
-            return Result<UserDTO>.Failure(
-                Error.Cancel("User.UpdateUser", message));
-        }
-        catch (Exception ex)
-        {
-            // Optional: log the exception
-            var message = $"Unexpected error: {ex.Message}";
-            return Result<UserDTO>.Failure(
-                 Error.Unexpected("User.UpdateUser", message));
-        }
-    }
+  
     public async Task<Result<UserDTO>> RegisterAsync(RegisterDTO register, CancellationToken cancellationToken)
     {
         try
@@ -213,7 +65,7 @@ public class SecurityService(UserManager<ApplicationUser> userManager,
 
             var userDto = new UserDTO()
             {
-                UserId=newUser.Id,
+                UserId = newUser.Id,
                 Email = register.Email,
                 UserName = register.UserName,
                 IsBlocked = false,
@@ -333,7 +185,6 @@ public class SecurityService(UserManager<ApplicationUser> userManager,
         if (user != null)
             return true;
         return false;
-
     }
 
     public async Task<bool> IsRoleNameExisting(string roleName)

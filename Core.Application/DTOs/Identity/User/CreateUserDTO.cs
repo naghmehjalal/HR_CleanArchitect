@@ -1,7 +1,17 @@
-﻿namespace Core.Application.DTOs.Identity.User;
+﻿using Core.Domain.Enums;
 
-public class CreateUserDTO : BaseUserDTO
+namespace Core.Application.DTOs.Identity.User;
+
+public class CreateUserDTO
 {
-    public Guid? CreatedBy { get; init; }
-    public DateTime? CreatedAt { get; set; }
+    public string UserName { get; init; } = default!;
+    public string Email { get; init; } = default!;
+
+    public string Password { get; init; } = default!;
+    public string ConfirmPassword { get; init; } = default!;
+
+    public string? FirstName { get; init; }
+    public string? LastName { get; init; }
+
+    public Gender Gender { get; init; }
 }
