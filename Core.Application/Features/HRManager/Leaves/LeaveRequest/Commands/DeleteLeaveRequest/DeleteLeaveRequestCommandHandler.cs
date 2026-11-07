@@ -15,40 +15,22 @@ public class DeleteLeaveRequestCommandHandler : IRequestHandler<DeleteLeaveReque
 
     public async Task<Result> Handle(DeleteLeaveRequestCommand request, CancellationToken cancellationToken)
     {
-        var validateor = new DeleteLeaveRequestCommandValidation();
-        var validationResult = await validateor.ValidateAsync(request);
+        //var validateor = new DeleteLeaveRequestCommandValidation();
+        //var validationResult = await validateor.ValidateAsync(request);
 
-        if (!validationResult.IsValid)
-        {
-            return Result.Failure(Error.Validation("DeleteLeaveRequestCommand", validationResult));
-            //return new BaseCommandResponse
-            //{
-            //    Success = false,
-            //    Message = ValidationFailed,
-            //    Errors = validationResult.Errors
-            //        .Select(x => x.ErrorMessage)
-            //        .ToList()
-            //};
-        }
+        //if (!validationResult.IsValid)
+        //{
+        //    return Result.Failure(Error.Validation("DeleteLeaveRequestCommand", validationResult));
+        //}
         var existingLeave = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingLeave is null)
         {
             return Result.Failure(Error.NotFound("DeleteLeaveRequestCommand", request.Id));
-            //return new BaseCommandResponse
-            //{
-            //    Success = false,
-            //    Message = NotFound
-            //};
+
         }
 
         await _repository.DeleteAsync(existingLeave, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);
         return Result.Success();
-        //return new BaseCommandResponse
-        //{
-        //    Success = true,
-        //    Message = DeleteSuccess,
-        //    Id = existingLeave.Id
-        //};
     }
 }

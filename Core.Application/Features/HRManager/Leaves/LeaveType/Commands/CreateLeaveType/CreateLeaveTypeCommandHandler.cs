@@ -16,22 +16,14 @@ public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeComm
 
     public async Task<Result<Guid>> Handle(CreateLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        var validator = new CreateLeaveTypeCommandValidator();
-        var validationResult = await validator.ValidateAsync(request);
-        if (!validationResult.IsValid)
-        {
-            return Result<Guid>.Failure(
-               Error.Validation("CreateLeaveTypeCommand", validationResult));
-
-            //return new BaseCommandResponse
-            //{
-            //    Success = false,
-            //    Message = CreateFailed,
-            //    Errors = validationResult.Errors
-            //    .Select(x => x.ErrorMessage)
-            //    .ToList()
-            //};
-        }
+        //var validator = new CreateLeaveTypeCommandValidator();
+        //var validationResult = await validator.ValidateAsync(request);
+        //if (!validationResult.IsValid)
+        //{
+        //    return Result<Guid>.Failure(
+        //       Error.Validation("CreateLeaveTypeCommand", validationResult));
+    
+        //}
         var leave = _mapper.Map<Domain.Entities.Leaves.LeaveType>(request.CreateLeaveTypeDTO);
         await _repository.CreateAsync(leave, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);

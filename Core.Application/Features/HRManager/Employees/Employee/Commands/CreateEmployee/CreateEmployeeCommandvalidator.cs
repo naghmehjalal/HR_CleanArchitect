@@ -2,9 +2,9 @@
 
 namespace Core.Application.Features.HRManager.Employees.Employee.Commands.CreateEmployee
 {
-    public class CreateEmployeeCommandvalidator : AbstractValidator<CreateEmployeeCommand>
+    public class CreateEmployeeCommandValidator : AbstractValidator<CreateEmployeeCommand>
     {
-        public CreateEmployeeCommandvalidator()
+        public CreateEmployeeCommandValidator()
         {
             RuleFor(x => x.CreateEmployeeDTO).NotEmpty().WithMessage(ValidationMessages.Required);
             RuleFor(x => x.CreateEmployeeDTO.FirstName).RequiredString().NameRules();

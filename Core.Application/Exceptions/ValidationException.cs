@@ -1,14 +1,16 @@
 ﻿using FluentValidation.Results;
 
 namespace Core.Application.Exceptions;
-public class ValidationException : ApplicationException
+
+public class ValidationException : Exception
 {
-    public List<string> Errors { get; set; } = new List<string>();
+    public IReadOnlyDictionary<string, string[]> Errors { get; }
+
     public ValidationException(ValidationResult validationResult)
+        : base("یک یا چند خطای اعتبارسنجی رخ داده است.")
     {
-        foreach(var err in validationResult.Errors)
-        {
-            Errors.Add(err.ErrorMessage);
-        }
+        Errors = validationResult.Errors
+            .GroupBy(e => e.PropertyName, e => e.ErrorMessage)
+            .ToDictionary(g => g.Key, g => g.ToArray());
     }
 }

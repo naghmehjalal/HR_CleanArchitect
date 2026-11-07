@@ -16,11 +16,11 @@ public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationComm
     }
     public async Task<Result> Handle(UpdateEducationCommand request, CancellationToken cancellationToken)
     {
-        var validator = new UpdateEducationCommandValidator();
-        var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        //var validator = new UpdateEducationCommandValidator();
+        //var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
-        if (!validationResult.IsValid)
-            return Result<Guid>.Failure(Error.Validation("UpdateEducationCommand", validationResult));
+        //if (!validationResult.IsValid)
+        //    return Result<Guid>.Failure(Error.Validation("UpdateEducationCommand", validationResult));
 
         var existingEducation = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingEducation == null)

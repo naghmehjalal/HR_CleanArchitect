@@ -16,11 +16,11 @@ public class UpdateDegreeCommandHandler : IRequestHandler<UpdateDegreeCommand, R
     }
     public async Task<Result> Handle(UpdateDegreeCommand request, CancellationToken cancellationToken)
     {
-        var validator = new UpdateDegreeCommandValidator();
-        var validationResult = await validator.ValidateAsync(request,cancellationToken);
+        //var validator = new UpdateDegreeCommandValidator();
+        //var validationResult = await validator.ValidateAsync(request,cancellationToken);
 
-        if (!validationResult.IsValid)
-            return Result<Guid>.Failure(Error.Validation("UpdateDegreeCommand", validationResult));
+        //if (!validationResult.IsValid)
+        //    return Result<Guid>.Failure(Error.Validation("UpdateDegreeCommand", validationResult));
 
         var existingDegree = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingDegree == null)

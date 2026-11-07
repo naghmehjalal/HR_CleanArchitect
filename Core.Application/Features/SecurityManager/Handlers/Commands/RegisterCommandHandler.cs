@@ -1,13 +1,13 @@
-﻿using Core.Application.Common.Results;
-using Core.Application.DTOs.Identity.User;
-using Core.Application.DTOs.Identity.User.Validators;
-using Core.Application.Features.SecurityManager.Requests.Commands;
-using Core.Application.IServices.SecurityManager;
-using FluentValidation;
-using MediatR;
-using System.ComponentModel.DataAnnotations;
+﻿//using Core.Application.Common.Results;
+//using Core.Application.DTOs.Identity.User;
+//using Core.Application.DTOs.Identity.User.Validators;
+//using Core.Application.Features.SecurityManager.Requests.Commands;
+//using Core.Application.IServices.SecurityManager;
+//using FluentValidation;
+//using MediatR;
+//using System.ComponentModel.DataAnnotations;
 
-namespace Core.Application.Features.SecurityManager.Handlers.Commands;
+//namespace Core.Application.Features.SecurityManager.Handlers.Commands;
 //public class RegisterCommandHandler : IRequestHandler<RegisterCommand, Result<RegisterDTO>>
 //{
 //    private readonly ISecurityService _securityService;

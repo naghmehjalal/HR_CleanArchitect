@@ -17,11 +17,11 @@ namespace Core.Application.Features.HRManager.Organization.Department.Commands.U
 
         public async Task<Result> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
         {
-            var validator = new UpdateDepartmentCommandValidator();
-            var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+            //var validator = new UpdateDepartmentCommandValidator();
+            //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
 
-            if (!validatorResult.IsValid)
-                return Result<Guid>.Failure(Error.Validation("UpdateDepartmentCommand", validatorResult));
+            //if (!validatorResult.IsValid)
+            //    return Result<Guid>.Failure(Error.Validation("UpdateDepartmentCommand", validatorResult));
 
             var existingDepartment = await _repository.GetByIdAsync(request.Id);
             if (existingDepartment == null)

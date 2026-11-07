@@ -9,15 +9,15 @@ namespace Infrastructure.Identity.Configurations
     {
         public void Configure(EntityTypeBuilder<ApplicationRole> builder)
         {
-            builder.HasData(
-                    new ApplicationRole
-                    {
-                        Id = Guid.Parse("cb275765-1cac-4652-a03f-f8871dd575d1"),
-                        Name = DefaultSetting.DefaultRole,
-                        NormalizedName = DefaultSetting.DefaultRole.ToUpper(),
-                        ConcurrencyStamp = "cb275765-1cac-4652-a03f-f8871dd575d1"
-                    }
-                );
+            //builder.HasData(
+            //        new ApplicationRole
+            //        {
+            //            Id = Guid.Parse("cb275765-1cac-4652-a03f-f8871dd575d1"),
+            //            Name = DefaultSetting.DefaultRole,
+            //            NormalizedName = DefaultSetting.DefaultRole.ToUpper(),
+            //            ConcurrencyStamp = "cb275765-1cac-4652-a03f-f8871dd575d1"
+            //        }
+            //    );
         }
     }
 }

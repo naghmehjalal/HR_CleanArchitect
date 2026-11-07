@@ -17,11 +17,11 @@ namespace Core.Application.Features.HRManager.Organization.Position.Commands.Upd
 
         public async Task<Result> Handle(UpdatePositionCommand request, CancellationToken cancellationToken)
         {
-            var validator = new UpdatePositionCommandValidator();
-            var validatorResult = await validator.ValidateAsync(request,cancellationToken);
+            //var validator = new UpdatePositionCommandValidator();
+            //var validatorResult = await validator.ValidateAsync(request,cancellationToken);
 
-            if (!validatorResult.IsValid)
-                return Result<Guid>.Failure(Error.Validation("UpdatePositionCommand", validatorResult));
+            //if (!validatorResult.IsValid)
+            //    return Result<Guid>.Failure(Error.Validation("UpdatePositionCommand", validatorResult));
 
             var existingPosition = await _repository.GetByIdAsync(request.Id);
             if (existingPosition == null)

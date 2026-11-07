@@ -18,11 +18,11 @@ namespace Core.Application.Features.HRManager.Organization.Position.Commands.Del
         public  async Task<Result> Handle(DeletePositionCommand request, CancellationToken cancellationToken)
         {
 
-            var validator = new DeletePositionCommandValidator();
-            var validationResult = await validator.ValidateAsync(request, cancellationToken);
+            //var validator = new DeletePositionCommandValidator();
+            //var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
-            if (!validationResult.IsValid)
-                return Result.Failure(Error.Validation("DeletePositionCommand", validationResult));
+            //if (!validationResult.IsValid)
+            //    return Result.Failure(Error.Validation("DeletePositionCommand", validationResult));
 
             var existingDepartment = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (existingDepartment is null)

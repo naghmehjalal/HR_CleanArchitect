@@ -17,34 +17,21 @@ public class UpdateLeaveRequestCommandHandler : IRequestHandler<UpdateLeaveReque
 
     public async Task<Result> Handle(UpdateLeaveRequestCommand request, CancellationToken cancellationToken)
     {
-        var validator = new UpdateLeaveRequestCommandValidation();
-        var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+        //var validator = new UpdateLeaveRequestCommandValidation();
+        //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
 
-        if (!validatorResult.IsValid)
-        {
-            return Result<Guid>.Failure(
-              Error.Validation("UpdateLeaveRequestCommand", validatorResult));
-            //return new BaseCommandResponse
-            //return new BaseCommandResponse
-            //{
-            //    Success = false,
-            //    Message = UpdateFailed,
-            //    Errors = validatorResult.Errors
-            //            .Select(x => x.ErrorMessage)
-            //            .ToList()
-            //};
-        }
+        //if (!validatorResult.IsValid)
+        //{
+        //    return Result<Guid>.Failure(
+        //      Error.Validation("UpdateLeaveRequestCommand", validatorResult));
+    
+        //}
 
         var existingLeave = await _repository.GetByIdAsync(request.UpdateLeaveRequestDTO.Id);
         if (existingLeave == null)
         {
             return Result<Guid>.Failure(
                      Error.NotFound("UpdateLeaveRequestCommand", request.Id));
-            //return new BaseCommandResponse
-            //{
-            //    Success = false,
-            //    Message = NotFound
-            //};
         }
         _mapper.Map(request.UpdateLeaveRequestDTO, existingLeave);
         await _unitOfWork.SaveAsync(cancellationToken);

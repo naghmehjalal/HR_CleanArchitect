@@ -17,14 +17,14 @@ public class CreateDegreeCommandHandler : IRequestHandler<CreateDegreeCommand, R
     }
     public async Task<Result<Guid>> Handle(CreateDegreeCommand request, CancellationToken cancellationToken)
     {
-        var validator = new CreateDegreeCommandValidator();
-        var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        //var validator = new CreateDegreeCommandValidator();
+        //var validationResult = await validator.ValidateAsync(request, cancellationToken);
        
-        if (!validationResult.IsValid)
-        {
-            return Result<Guid>.Failure(
-           Error.Validation("CreateDegreeCommand", validationResult));
-        }
+        //if (!validationResult.IsValid)
+        //{
+        //    return Result<Guid>.Failure(
+        //   Error.Validation("CreateDegreeCommand", validationResult));
+        //}
 
         var degree = _mapper.Map<Degree>(request.CreateDegreeDTO);
         await _repository.CreateAsync(degree, cancellationToken);

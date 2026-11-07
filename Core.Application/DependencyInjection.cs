@@ -1,6 +1,6 @@
 ﻿using Application;
+using Core.Application.Common.Behaviors;
 using Microsoft.Extensions.DependencyInjection;
-using System.Reflection;
 
 namespace Core.Application;
 
@@ -8,17 +8,18 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddApplicationServices(this IServiceCollection services)
     {
+        var assembly = typeof(ApplicationAssemblyMarker).Assembly;
+
+        services.AddValidatorsFromAssembly(assembly);
+
         services.AddMediatR(cfg =>
         {
-            cfg.RegisterServicesFromAssembly(
-                Assembly.GetExecutingAssembly());
+            cfg.RegisterServicesFromAssembly(assembly);
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
         });
 
-        services.AddAutoMapper(
-                                cfg => { },
-                                typeof(ApplicationAssemblyMarker).Assembly);
-        //services.AddAutoMapper(typeof(ApplicationAssemblyMarker).Assembly);
-        // services.AddAutoMapper(Assembly.GetExecutingAssembly());
+        services.AddAutoMapper(cfg => { }, assembly);
+
         return services;
     }
 }

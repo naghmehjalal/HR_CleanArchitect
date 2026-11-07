@@ -40,7 +40,7 @@ public static class DependencyInjection
 
         services.AddHttpContextAccessor();
 
-        services.AddScoped<ISecurityService, SecurityService>();
+        //services.AddScoped<ISecurityService, SecurityService>();
         services.AddScoped<ICurrentUserService, CurrentUserService>();
         return services;
     }

@@ -1,0 +1,137 @@
+/* CSS for Sidebar component */
+.hr-sidebar {
+    width: 270px;
+    min-width: 270px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: #176B45;
+    color: #ffffff;
+    padding: 20px 14px;
+    box-sizing: border-box;
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+.sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 8px 24px;
+    border-bottom: 1px solid #32835e;
+    margin-bottom: 20px;
+}
+
+.brand-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: #218653;
+    color: #ffffff;
+    font-size: 16px;
+    font-weight: bold;
+    direction: ltr;
+}
+
+.sidebar-brand h5 {
+    margin: 0 0 6px;
+    color: #ffffff;
+    font-size: 14px;
+}
+
+.sidebar-brand small {
+    color: #c6e2d2;
+    font-size: 12px;
+}
+
+.sidebar-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+    /* هم button و هم NavLink */
+    .sidebar-nav .menu-link,
+    .sidebar-nav ::deep .menu-link {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        width: 100%;
+        min-height: 44px;
+        padding: 10px 12px;
+        border: 0;
+        border-radius: 7px;
+        background: transparent;
+        color: #f0fdf4;
+        text-align: right;
+        text-decoration: none;
+        font-family: inherit;
+        font-size: 14px;
+        cursor: pointer;
+        box-sizing: border-box;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+        .sidebar-nav .menu-link:hover,
+        .sidebar-nav ::deep .menu-link:hover,
+        .sidebar-nav ::deep .menu-link.active {
+            background: #218653;
+            color: #ffffff;
+        }
+
+.menu-icon {
+    width: 22px;
+    flex-shrink: 0;
+    text-align: center;
+    font-size: 18px;
+}
+
+.menu-text {
+    flex: 1;
+}
+
+.arrow {
+    font-size: 18px;
+    margin-right: auto;
+}
+
+.submenu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 2px 0 8px 22px;
+    padding-right: 24px;
+    border-right: 1px solid #32835e;
+}
+
+    .submenu ::deep .submenu-link {
+        display: block;
+        padding: 10px 12px;
+        border-radius: 6px;
+        color: #e0f2e7;
+        background: transparent;
+        text-decoration: none;
+        font-size: 13px;
+        transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+        .submenu ::deep .submenu-link:hover,
+        .submenu ::deep .submenu-link:focus-visible {
+            background: #35a56a;
+            color: #ffffff;
+        }
+
+        .submenu ::deep .submenu-link.active {
+            background: #218653;
+            color: #ffffff;
+        }
+
+.sidebar-footer {
+    margin-top: auto;
+    padding: 20px 8px 5px;
+    color: #c6e2d2;
+    font-size: 11px;
+    text-align: center;
+}

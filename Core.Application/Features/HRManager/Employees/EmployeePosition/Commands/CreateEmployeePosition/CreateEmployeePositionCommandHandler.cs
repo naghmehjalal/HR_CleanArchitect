@@ -17,14 +17,14 @@ public class CreateEmployeePositionCommandHandler : IRequestHandler<CreateEmploy
 
     public async Task<Result<Guid>> Handle(CreateEmployeePositionCommand request, CancellationToken cancellationToken)
     {
-        var validator = new CreateEmployeePositionCommandValidator();
-        var validationResult = await validator.ValidateAsync(request);
+        //var validator = new CreateEmployeePositionCommandValidator();
+        //var validationResult = await validator.ValidateAsync(request);
 
-        if (!validationResult.IsValid)
-        {
-            return Result<Guid>.Failure(
-                                Error.Validation("CreateEmployeePositionCommand", validationResult));
-        }
+        //if (!validationResult.IsValid)
+        //{
+        //    return Result<Guid>.Failure(
+        //                        Error.Validation("CreateEmployeePositionCommand", validationResult));
+        //}
         var employeePosition = _mapper.Map<Domain.Entities.Employees.EmployeePosition>(request.CreateEmployeePositionDTO);
         await _repository.CreateAsync(employeePosition, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);

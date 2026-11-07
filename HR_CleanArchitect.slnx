@@ -12,4 +12,7 @@
     <Project Path="Infrastructure.Services/Infrastructure.Services.csproj" Id="1f62b915-d980-482a-a7d6-3098c5596894" />
   </Folder>
   <Folder Name="/Presentation/" />
+  <Folder Name="/Web/">
+    <Project Path="HR_BlazorApp/HR_BlazorApp.csproj" Id="366b2301-174d-48ec-8136-1e6d2e014ce2" />
+  </Folder>
 </Solution>

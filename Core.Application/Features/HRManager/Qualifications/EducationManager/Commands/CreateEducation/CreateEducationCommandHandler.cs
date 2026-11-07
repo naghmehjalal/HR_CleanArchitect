@@ -20,14 +20,14 @@ namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Co
 
         public async Task<Result<Guid>> Handle(CreateEducationCommand request, CancellationToken cancellationToken)
         {
-            var validator = new CreateEducationCommandValidator();
-            var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        //    var validator = new CreateEducationCommandValidator();
+        //    var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
-            if (!validationResult.IsValid)
-            {
-                return Result<Guid>.Failure(
-        Error.Validation("CreatePositionCommand", validationResult));
-            }
+        //    if (!validationResult.IsValid)
+        //    {
+        //        return Result<Guid>.Failure(
+        //Error.Validation("CreatePositionCommand", validationResult));
+            //}
             var education = _mapper.Map<Education>(request.CreateEducationDTO);
             await _repository.CreateAsync(education, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);

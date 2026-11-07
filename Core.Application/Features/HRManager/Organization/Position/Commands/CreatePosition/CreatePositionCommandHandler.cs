@@ -16,13 +16,13 @@ public class CreatePositionCommandHandler : IRequestHandler<CreatePositionComman
 
     public async Task<Result<Guid>> Handle(CreatePositionCommand request, CancellationToken cancellationToken)
     {
-        var validator = new CreatePositionCommandValidator();
-        var validatorResult = await validator.ValidateAsync(request, cancellationToken);
-        if (!validatorResult.IsValid)
-        {
-            return Result<Guid>.Failure(
-            Error.Validation("CreatePositionCommand", validatorResult));
-        }
+        //var validator = new CreatePositionCommandValidator();
+        //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+        //if (!validatorResult.IsValid)
+        //{
+        //    return Result<Guid>.Failure(
+        //    Error.Validation("CreatePositionCommand", validatorResult));
+        //}
 
         var position = _mapper.Map<Domain.Entities.Organization.Position>(request.CreatePositionDTO);
         await _repository.CreateAsync(position, cancellationToken);

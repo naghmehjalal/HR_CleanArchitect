@@ -1,9 +1,9 @@
 ﻿using Core.Application.Common.Validation;
 namespace Core.Application.Features.HRManager.Employees.Employee.Commands.DeleteEmployee
 {
-    public class DeleteEmployeeCommandvalidator : AbstractValidator<DeleteEmployeeCommand>
+    public class DeleteEmployeeCommandValidator : AbstractValidator<DeleteEmployeeCommand>
     {
-        public DeleteEmployeeCommandvalidator()
+        public DeleteEmployeeCommandValidator()
         {
             RuleFor(x => x.Id)
            .RequiredGuid();

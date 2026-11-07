@@ -1,38 +1,38 @@
-﻿using Core.Application.Common.Results;
-using Core.Application.DTOs.Identity.User;
-using Core.Application.DTOs.Identity.User.Validators;
-using Core.Application.Features.SecurityManager.Requests.Commands;
-using Core.Application.IServices.SecurityManager;
-using MediatR;
+﻿//using Core.Application.Common.Results;
+//using Core.Application.DTOs.Identity.User;
+//using Core.Application.DTOs.Identity.User.Validators;
+//using Core.Application.Features.SecurityManager.Requests.Commands;
+//using Core.Application.IServices.SecurityManager;
+//using MediatR;
 
-namespace Core.Application.Features.SecurityManager.Handlers.Commands;
+//namespace Core.Application.Features.SecurityManager.Handlers.Commands;
 
-public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<UserDTO>>
-{
-    private readonly ISecurityService _securityService;
-    public CreateUserCommandHandler(ISecurityService securityService)
-    {
-        _securityService = securityService;
-    }
+//public class CreateUserCommandHandler : IRequestHandler<CreateUserCommand, Result<UserDTO>>
+//{
+//    private readonly ISecurityService _securityService;
+//    public CreateUserCommandHandler(ISecurityService securityService)
+//    {
+//        _securityService = securityService;
+//    }
 
-    public async Task<Result<UserDTO>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
-    {
-        var validator = new CreateUserDTOValidator();
-        var validationResult = await validator.ValidateAsync(request.createUserDTO);
+//    public async Task<Result<UserDTO>> Handle(CreateUserCommand request, CancellationToken cancellationToken)
+//    {
+//        var validator = new CreateUserDTOValidator();
+//        var validationResult = await validator.ValidateAsync(request.createUserDTO);
 
-        if (validationResult.IsValid == false)
-        {
-            return Result<UserDTO>.Failure(
-                 Error.Validation("User.CreateUserCommand", validationResult));
-        }
-        var Result_userDTO = await _securityService.CreateUser(request.createUserDTO, cancellationToken);
+//        if (validationResult.IsValid == false)
+//        {
+//            return Result<UserDTO>.Failure(
+//                 Error.Validation("User.CreateUserCommand", validationResult));
+//        }
+//        var Result_userDTO = await _securityService.CreateUser(request.createUserDTO, cancellationToken);
 
-        if (Result_userDTO is null)
-        {
-            var message = "Failed to Create user.";
-            return Result<UserDTO>.Failure(
-                Error.Unexpected("User.CreateUserCommand", message));
-        }
-        return Result_userDTO;
-    }
-}
+//        if (Result_userDTO is null)
+//        {
+//            var message = "Failed to Create user.";
+//            return Result<UserDTO>.Failure(
+//                Error.Unexpected("User.CreateUserCommand", message));
+//        }
+//        return Result_userDTO;
+//    }
+//}

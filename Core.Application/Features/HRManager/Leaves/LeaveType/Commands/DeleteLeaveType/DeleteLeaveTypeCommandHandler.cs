@@ -14,10 +14,10 @@ public class DeleteLeaveTypeCommandHandler : IRequestHandler<DeleteLeaveTypeComm
 
     public async Task<Result> Handle(DeleteLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        var validateor = new DeleteLeaveTypeCommandValidation();
-        var validationResult = await validateor.ValidateAsync(request);
-        if (!validationResult.IsValid)
-            return Result.Failure(Error.Validation("DeleteLeaveTypeCommand", validationResult));
+        //var validateor = new DeleteLeaveTypeCommandValidation();
+        //var validationResult = await validateor.ValidateAsync(request);
+        //if (!validationResult.IsValid)
+        //    return Result.Failure(Error.Validation("DeleteLeaveTypeCommand", validationResult));
 
         var existingLeave = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingLeave is null)

@@ -6,7 +6,6 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 	<ItemGroup>
-		<Folder Include="Common\Behaviors\" />
 		<Folder Include="Features\SecurityManager\Handlers\Queries\" />
 		<Folder Include="Features\SecurityManager\Requests\Queries\" />
 		<Folder Include="IServices\FileDocumentManager\" />

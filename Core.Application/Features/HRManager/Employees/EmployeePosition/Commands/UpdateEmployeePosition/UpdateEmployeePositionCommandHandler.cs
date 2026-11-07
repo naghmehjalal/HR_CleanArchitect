@@ -18,15 +18,15 @@ public class UpdateEmployeePositionCommandHandler : IRequestHandler<UpdateEmploy
 
     public async Task<Result> Handle(UpdateEmployeePositionCommand request, CancellationToken cancellationToken)
     {
-        var validator = new UpdateEmployeePositionCommandValidator();
-        var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+        //var validator = new UpdateEmployeePositionCommandValidator();
+        //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
 
-        if (!validatorResult.IsValid)
-        {
-            return Result<Guid>.Failure(
-              Error.Validation("UpdateEmployeePositionCommand", validatorResult));
+        //if (!validatorResult.IsValid)
+        //{
+        //    return Result<Guid>.Failure(
+        //      Error.Validation("UpdateEmployeePositionCommand", validatorResult));
 
-        }
+        //}
 
         var existingEmployeePosition = await _repository.GetByIdAsync(request.Id);
         if (existingEmployeePosition == null)

@@ -1,10 +1,10 @@
-﻿using Core.Application.DTOs.Identity.Role;
+﻿//using Core.Application.DTOs.Identity.Role;
 
-namespace Core.Application.IServices.SecurityManager
-{
-    public interface IUserRoleService
-    {
-        Task<RoleSelectionOfUserDTO> GetRolesWithSelectionForUserAsync(string userId);
+//namespace Core.Application.IServices.SecurityManager
+//{
+//    public interface IUserRoleService
+//    {
+//        Task<RoleSelectionOfUserDTO> GetRolesWithSelectionForUserAsync(string userId);
 
-    }
-}
+//    }
+//}

@@ -15,13 +15,13 @@ namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Comma
 
         public async Task<Result> Handle(DeleteDegreeCommand request, CancellationToken cancellationToken)
         {
-            var validator = new DeleteDegreeCommandValidator();
-            var validationResult = await validator.ValidateAsync(
-                request,
-                cancellationToken);
+            //var validator = new DeleteDegreeCommandValidator();
+            //var validationResult = await validator.ValidateAsync(
+            //    request,
+            //    cancellationToken);
 
-            if (!validationResult.IsValid)
-                return Result.Failure(Error.Validation("DeleteDegreeCommand", validationResult));
+            //if (!validationResult.IsValid)
+            //    return Result.Failure(Error.Validation("DeleteDegreeCommand", validationResult));
 
             var existingDegree = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (existingDegree is null)

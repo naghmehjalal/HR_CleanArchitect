@@ -1,0 +1,141 @@
+﻿
+@* Components/Layout/Sidebar.razor *@
+@inject NavigationManager Navigation
+
+<aside class="hr-sidebar" dir="rtl">
+
+    <div class="sidebar-brand">
+        <span class="brand-icon">HR</span>
+
+        <div>
+            <h5>مدیریت منابع انسانی</h5>
+            <small>پنل مدیریت</small>
+        </div>
+    </div>
+
+    <nav class="sidebar-nav">
+
+        @* Dashboard *@
+        <NavLink href="/"
+                 Match="NavLinkMatch.All"
+                 class="menu-link">
+            <span class="menu-icon">⌂</span>
+            <span class="menu-text">داشبورد</span>
+        </NavLink>
+
+        @* Employees *@
+        <button type="button"
+                class="menu-link menu-toggle"
+                aria-expanded="@employeesExpanded"
+                @onclick="ToggleEmployees">
+
+            <span class="menu-icon">♙</span>
+            <span class="menu-text">کارکنان</span>
+            <span class="arrow">
+                @(employeesExpanded ? "⌄" : "‹")
+            </span>
+        </button>
+
+        @if (employeesExpanded)
+        {
+            <div class="submenu">
+                <NavLink href="/employees" class="submenu-link">
+                    لیست کارکنان
+                </NavLink>
+
+                <NavLink href="/employees/create" class="submenu-link">
+                    افزودن کارمند
+                </NavLink>
+
+                <NavLink href="/employee-positions" class="submenu-link">
+                    سوابق سمت
+                </NavLink>
+            </div>
+        }
+
+        @* Departments *@
+        <button type="button"
+                class="menu-link menu-toggle"
+                aria-expanded="@departmentsExpanded"
+                @onclick="ToggleDepartments">
+
+            <span class="menu-icon">▤</span>
+            <span class="menu-text">واحدهای سازمانی</span>
+            <span class="arrow">
+                @(departmentsExpanded ? "⌄" : "‹")
+            </span>
+        </button>
+
+        @if (departmentsExpanded)
+        {
+            <div class="submenu">
+                <NavLink href="/departments" class="submenu-link">
+                    لیست واحدها
+                </NavLink>
+
+                <NavLink href="/departments/create" class="submenu-link">
+                    افزودن واحد
+                </NavLink>
+            </div>
+        }
+
+        @* Leave Management *@
+        <button type="button"
+                class="menu-link menu-toggle"
+                aria-expanded="@leaveExpanded"
+                @onclick="ToggleLeave">
+
+            <span class="menu-icon">▦</span>
+            <span class="menu-text">مدیریت مرخصی</span>
+            <span class="arrow">
+                @(leaveExpanded ? "⌄" : "‹")
+            </span>
+        </button>
+
+        @if (leaveExpanded)
+        {
+            <div class="submenu">
+                <NavLink href="/leave-requests" class="submenu-link">
+                    درخواست‌های مرخصی
+                </NavLink>
+
+                <NavLink href="/leave-types" class="submenu-link">
+                    انواع مرخصی
+                </NavLink>
+            </div>
+        }
+
+        @* Settings *@
+        <NavLink href="/settings" class="menu-link">
+            <span class="menu-icon">⚙</span>
+            <span class="menu-text">تنظیمات</span>
+        </NavLink>
+
+    </nav>
+
+    <div class="sidebar-footer">
+        سیستم مدیریت منابع انسانی
+    </div>
+
+</aside>
+
+@code {
+    private bool employeesExpanded;
+    private bool departmentsExpanded;
+    private bool leaveExpanded;
+
+     private void ToggleEmployees()
+    {
+        employeesExpanded = !employeesExpanded;
+    }
+
+    private void ToggleDepartments()
+    {
+        departmentsExpanded = !departmentsExpanded;
+    }
+
+    private void ToggleLeave()
+    {
+        leaveExpanded = !leaveExpanded;
+    }
+}

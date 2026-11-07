@@ -18,11 +18,11 @@ public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCo
 
     public async Task<Result> Handle(DeleteDepartmentCommand request, CancellationToken cancellationToken)
     {
-        var validator = new DeleteDepartmentCommandValidator();
-        var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        //var validator = new DeleteDepartmentCommandValidator();
+        //var validationResult = await validator.ValidateAsync(request, cancellationToken);
 
-        if (!validationResult.IsValid)
-            return Result.Failure(Error.Validation("DeleteDepartmentCommand", validationResult));
+        //if (!validationResult.IsValid)
+        //    return Result.Failure(Error.Validation("DeleteDepartmentCommand", validationResult));
 
         var existingDepartment = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingDepartment is null)
