@@ -1,6 +1,6 @@
 ﻿namespace Core.Application.Contracts;
+
 public interface IUnitOfWork
 {
-        Task SaveAsync(CancellationToken cancellationToken = default);
-        void Save();
+    Task<int> SaveAsync(CancellationToken cancellationToken = default);
 }

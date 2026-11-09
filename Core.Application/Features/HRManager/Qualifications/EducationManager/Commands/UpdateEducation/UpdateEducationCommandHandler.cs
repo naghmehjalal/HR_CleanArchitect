@@ -24,7 +24,7 @@ public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationComm
 
         var existingEducation = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingEducation == null)
-            return Result<Guid>.Failure(Error.NotFound("UpdateEducationCommand", request.Id));
+            return Result<Guid>.Failure(Error.NotFoundById("UpdateEducationCommand", request.Id));
 
         _mapper.Map(request.UpdateEducationDTO, existingEducation);
         await _unitOfWork.SaveAsync(cancellationToken);

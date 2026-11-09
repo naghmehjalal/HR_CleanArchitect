@@ -1,15 +1,8 @@
-﻿using Core.Application.IServices.SecurityManager;
+﻿using Core.Application.Contracts.Persistence;
 using Core.Domain.Entities.Qualifications;
-using Core.Application.Contracts.Persistence;
 using Infrastructure.Persistence.Context;
-
-namespace Infrastructure.Persistence.Repositories.HRManager
+namespace Infrastructure.Persistence.Repositories.HRManager;
+public class EducationRepository(PersistenceContext context) 
+    : GenericRepository<Education>(context), IEducationRepository
 {
-    public class EducationRepository : GenericRepository<Education>,IEducationRepository
-    {
-        public EducationRepository(PersistenceContext context, ICurrentUserService currentUserService)
-            : base(context, currentUserService)
-        {
-        }
-    }
 }

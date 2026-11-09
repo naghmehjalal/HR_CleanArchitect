@@ -25,7 +25,7 @@ namespace Core.Application.Features.HRManager.Organization.Position.Commands.Upd
 
             var existingPosition = await _repository.GetByIdAsync(request.Id);
             if (existingPosition == null)
-                return Result<Guid>.Failure(Error.NotFound("UpdatePositionCommand", request.Id));
+                return Result<Guid>.Failure(Error.NotFoundById("UpdatePositionCommand", request.Id));
 
             _mapper.Map(request.UpdatePositionDTO, existingPosition);
             await _unitOfWork.SaveAsync(cancellationToken);

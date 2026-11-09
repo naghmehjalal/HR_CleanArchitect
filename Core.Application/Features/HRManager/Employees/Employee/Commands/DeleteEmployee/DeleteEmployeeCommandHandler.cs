@@ -21,7 +21,7 @@ public class DeleteEmployeeCommandHandler :IRequestHandler<DeleteEmployeeCommand
            
         var existingEmployee = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingEmployee is null)
-            return Result.Failure(Error.NotFound("DeleteEmployeeCommand", request.Id));
+            return Result.Failure(Error.NotFoundById("DeleteEmployeeCommand", request.Id));
 
         await _repository.DeleteAsync(existingEmployee, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);

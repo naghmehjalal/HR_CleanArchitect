@@ -25,7 +25,7 @@ namespace Core.Application.Features.HRManager.Organization.Department.Commands.U
 
             var existingDepartment = await _repository.GetByIdAsync(request.Id);
             if (existingDepartment == null)
-                return Result<Guid>.Failure(Error.NotFound("UpdateDepartmentCommand", request.Id));
+                return Result<Guid>.Failure(Error.NotFoundById("UpdateDepartmentCommand", request.Id));
 
             _mapper.Map(request.UpdateDepartmentDTO, existingDepartment);
             await _unitOfWork.SaveAsync(cancellationToken);

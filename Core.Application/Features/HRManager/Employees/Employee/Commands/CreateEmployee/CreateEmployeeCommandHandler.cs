@@ -1,32 +1,25 @@
 ﻿using Core.Application.Contracts;
+using EmployeeEntity = Core.Domain.Entities.Employees.Employee;
 namespace Core.Application.Features.HRManager.Employees.Employee.Commands.CreateEmployee;
-public class CreateEmployeeCommandHandler : IRequestHandler<CreateEmployeeCommand, Result<Guid>>
-{
-    private readonly IEmployeeRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
 
-    public CreateEmployeeCommandHandler(IEmployeeRepository repository, IMapper mapper,
+public class CreateEmployeeCommandHandler(
+    IEmployeeRepository repository,
+    IMapper mapper,
     IUnitOfWork unitOfWork)
+    : IRequestHandler<CreateEmployeeCommand, Result<Guid>>
+{
+    public async Task<Result<Guid>> Handle(
+        CreateEmployeeCommand request, CancellationToken ct)
     {
-        _repository = repository;
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-    }
+        var dto = request.CreateEmployeeDTO;
+        dto.Email = string.IsNullOrWhiteSpace(dto.Email) ? null : dto.Email.Trim().ToLowerInvariant();
 
-    public async Task<Result<Guid>> Handle(CreateEmployeeCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new CreateEmployeeCommandvalidator();
-        //var validationResult = await validator.ValidateAsync(request);
-        //if (!validationResult.IsValid)
-        //{
-        //    return Result<Guid>.Failure(
-        //    Error.Validation("CreateEmployeeCommand", validationResult));
-        //}
+        if (dto.Email is not null && await repository.EmailExistsAsync(dto.Email, null, ct))
+            return Error.Conflict("Employee.EmailExists", "کارمندی با این ایمیل قبلاً ثبت شده است.");
 
-        var employee = _mapper.Map<Domain.Entities.Employees.Employee>(request.CreateEmployeeDTO);
-        await _repository.CreateAsync(employee,cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
-        return Result<Guid>.Success(employee.Id);
+        var employee = mapper.Map<EmployeeEntity>(dto);
+        await repository.CreateAsync(employee, ct);
+        await unitOfWork.SaveAsync(ct);
+        return employee.Id;
     }
 }

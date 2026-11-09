@@ -1,7 +1,8 @@
-﻿using System.Text.Json;
-using Core.Application.Exceptions;
+﻿using Core.Application.Exceptions;
 using Core.Domain.Exceptions;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using System.Text.Json;
 
 namespace WebAPI.Middlewares;
 
@@ -51,6 +52,18 @@ public class ExceptionHandlingMiddleware(
                 Status = StatusCodes.Status400BadRequest,
                 Title = "درخواست نامعتبر",
                 Detail = ex.Message
+            },
+            DbUpdateConcurrencyException => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "تعارض هم‌زمانی",
+                Detail = "این رکورد توسط کاربر دیگری تغییر کرده است. صفحه را بازخوانی کنید."
+            },
+            DbUpdateException => new ProblemDetails
+            {
+                Status = StatusCodes.Status409Conflict,
+                Title = "تعارض داده",
+                Detail = "ذخیره‌ی اطلاعات به‌دلیل تکراری بودن یا وابستگی رکورد ممکن نشد."
             },
             UnauthorizedAccessException => new ProblemDetails
             {

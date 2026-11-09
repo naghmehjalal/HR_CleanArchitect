@@ -1,8 +1,6 @@
 ﻿using Core.Application.DTOs.Commons;
 using Core.Domain.Enums;
-
 namespace Core.Application.DTOs.HR.Employees.Employee;
-
 public class EmployeeDetailsDTO : BaseDTO
 {
     public string FirstName { get; set; } = null!;

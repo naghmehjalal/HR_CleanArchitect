@@ -26,7 +26,7 @@ public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCo
 
         var existingDepartment = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingDepartment is null)
-            return Result.Failure(Error.NotFound("DeleteDepartmentCommand", request.Id));
+            return Result.Failure(Error.NotFoundById("DeleteDepartmentCommand", request.Id));
 
 
         await _repository.DeleteAsync(existingDepartment, cancellationToken);

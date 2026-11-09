@@ -24,7 +24,7 @@ public class UpdateDegreeCommandHandler : IRequestHandler<UpdateDegreeCommand, R
 
         var existingDegree = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingDegree == null)
-            return Result<Guid>.Failure(Error.NotFound("UpdateDegreeCommand", request.Id));
+            return Result<Guid>.Failure(Error.NotFoundById("UpdateDegreeCommand", request.Id));
 
         _mapper.Map(request.UpdateDegreeDTO, existingDegree);
         await _unitOfWork.SaveAsync(cancellationToken);

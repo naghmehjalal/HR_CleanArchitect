@@ -32,7 +32,7 @@ public class UpdateEmployeePositionCommandHandler : IRequestHandler<UpdateEmploy
         if (existingEmployeePosition == null)
         {
             return Result<Guid>.Failure(
-                Error.NotFound("UpdateEmployeePositionCommand", request.Id));
+                Error.NotFoundById("UpdateEmployeePositionCommand", request.Id));
         }
 
         _mapper.Map(request.UpdateEmployeePositionDTO, existingEmployeePosition);

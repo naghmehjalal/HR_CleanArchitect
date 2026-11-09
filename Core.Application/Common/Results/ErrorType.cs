@@ -1,16 +1,4 @@
-﻿//namespace Core.Application.Common.Enums;
-//public enum ErrorType
-//{
-//    Validation,
-//    NotFound,
-//    Conflict,
-//    Forbidden,
-//    Unauthorized,
-//    Failure,
-//    Cancelled, 
-//    Unexpected
-//}
-namespace Core.Application.Common.Enums;
+﻿namespace Core.Application.Common.Enums;
 public enum ErrorType
 {
     None = 0,

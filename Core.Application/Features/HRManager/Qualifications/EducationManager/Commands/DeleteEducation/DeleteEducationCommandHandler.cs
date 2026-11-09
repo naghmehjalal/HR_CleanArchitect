@@ -25,7 +25,7 @@ public class DeleteEducationCommandHandler : IRequestHandler<DeleteEducationComm
 
         var existingEducation = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingEducation is null)
-            return Result.Failure(Error.NotFound("DeleteEducationCommand", request.Id));
+            return Result.Failure(Error.NotFoundById("DeleteEducationCommand", request.Id));
 
         await _repository.DeleteAsync(existingEducation, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);

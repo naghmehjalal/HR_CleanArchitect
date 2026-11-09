@@ -25,7 +25,7 @@ namespace Core.Application.Features.HRManager.Leaves.LeaveType.Commands.UpdateLe
 
             var existingLeave = await _repository.GetByIdAsync(request.Id);
             if (existingLeave == null)
-                return Result<Guid>.Failure(Error.NotFound("UpdateLeaveTypeCommand", request.Id));
+                return Result<Guid>.Failure(Error.NotFoundById("UpdateLeaveTypeCommand", request.Id));
 
             _mapper.Map(request.UpdateLeaveTypeDTO, existingLeave);
             await _unitOfWork.SaveAsync(cancellationToken);

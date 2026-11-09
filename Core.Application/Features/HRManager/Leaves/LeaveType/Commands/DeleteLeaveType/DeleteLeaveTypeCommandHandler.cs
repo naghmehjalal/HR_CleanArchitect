@@ -21,7 +21,7 @@ public class DeleteLeaveTypeCommandHandler : IRequestHandler<DeleteLeaveTypeComm
 
         var existingLeave = await _repository.GetByIdAsync(request.Id, cancellationToken);
         if (existingLeave is null)
-            return Result.Failure(Error.NotFound("DeleteLeaveTypeCommand", request.Id));
+            return Result.Failure(Error.NotFoundById("DeleteLeaveTypeCommand", request.Id));
 
         await _repository.DeleteAsync(existingLeave, cancellationToken);
         await _unitOfWork.SaveAsync(cancellationToken);

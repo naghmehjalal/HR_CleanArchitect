@@ -10,7 +10,6 @@ public class EmployeeConfiguration : AuditableEntityConfiguration<Employee>
     {
         base.Configure(builder);
 
-        //builder.HasKey(e => e.Id);
         builder.Property(e => e.FirstName).HasMaxLength(NameConsts.MaxLength).IsRequired();
         builder.Property(e => e.LastName).HasMaxLength(NameConsts.MaxLength).IsRequired();
         builder.Property(e => e.Email).HasMaxLength(EmailConsts.MaxLength);
@@ -18,23 +17,24 @@ public class EmployeeConfiguration : AuditableEntityConfiguration<Employee>
         builder.Property(e => e.Address).HasMaxLength(AddressConsts.MaxLength);
         builder.Property(x => x.RowVersion).IsRowVersion();
 
-        builder.HasIndex(x => x.Email);
         builder.HasIndex(x => x.PhoneNumber);
-
+        builder.HasIndex(x => x.Email)
+               .IsUnique()
+               .HasFilter("[Email] IS NOT NULL AND [IsDeleted] = 0");
 
         builder.HasMany(x => x.EmployeePositions)
                .WithOne(e => e.Employee)
-               .HasForeignKey("EmployeeId")
-               .OnDelete(DeleteBehavior.Cascade);
+               .HasForeignKey(e => e.EmployeeId)
+               .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(x => x.Educations)
                 .WithOne(e => e.Employee)
-                .HasForeignKey("EmployeeId")
-                .OnDelete(DeleteBehavior.Cascade);
+                .HasForeignKey(e => e.EmployeeId)
+                .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasMany(x => x.LeaveRequests)
                .WithOne(e => e.Employee)
-               .HasForeignKey("EmployeeId")
-               .OnDelete(DeleteBehavior.Cascade);
+               .HasForeignKey(e => e.EmployeeId)
+               .OnDelete(DeleteBehavior.Restrict);
     }
 }

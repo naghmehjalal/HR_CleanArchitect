@@ -24,7 +24,7 @@ namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Command
 
             var existingEmployeePosition = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (existingEmployeePosition is null)
-                return Result.Failure(Error.NotFound("DeleteEmployeePositionCommand", request.Id));
+                return Result.Failure(Error.NotFoundById("DeleteEmployeePositionCommand", request.Id));
 
             await _repository.DeleteAsync(existingEmployeePosition, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);

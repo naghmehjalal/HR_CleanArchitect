@@ -25,7 +25,7 @@ namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Comma
 
             var existingDegree = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (existingDegree is null)
-                return Result.Failure(Error.NotFound("DeleteDegreeCommand", request.Id));
+                return Result.Failure(Error.NotFoundById("DeleteDegreeCommand", request.Id));
 
             await _repository.DeleteAsync(existingDegree, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);

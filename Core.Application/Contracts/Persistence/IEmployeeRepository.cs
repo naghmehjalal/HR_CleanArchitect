@@ -1,8 +1,10 @@
 ﻿using Core.Domain.Entities.Employees;
-
-namespace Core.Application.Contracts.Persistence
+namespace Core.Application.Contracts.Persistence;
+public interface IEmployeeRepository 
+    : IGenericRepository<Employee>, IConcurrencyRepository<Employee>
 {
-    public interface IEmployeeRepository : IGenericRepository<Employee>
-    {
-    }
+    Task<bool> EmailExistsAsync(string email, Guid? excludeId, CancellationToken ct = default);
+    Task<Employee?> GetWithPositionsAsync(Guid id, CancellationToken ct = default);
 }
+
+

@@ -31,7 +31,7 @@ public class UpdateLeaveRequestCommandHandler : IRequestHandler<UpdateLeaveReque
         if (existingLeave == null)
         {
             return Result<Guid>.Failure(
-                     Error.NotFound("UpdateLeaveRequestCommand", request.Id));
+                     Error.NotFoundById("UpdateLeaveRequestCommand", request.Id));
         }
         _mapper.Map(request.UpdateLeaveRequestDTO, existingLeave);
         await _unitOfWork.SaveAsync(cancellationToken);

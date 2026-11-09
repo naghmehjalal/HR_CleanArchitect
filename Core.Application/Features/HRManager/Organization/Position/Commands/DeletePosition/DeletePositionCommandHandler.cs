@@ -26,7 +26,7 @@ namespace Core.Application.Features.HRManager.Organization.Position.Commands.Del
 
             var existingDepartment = await _repository.GetByIdAsync(request.Id, cancellationToken);
             if (existingDepartment is null)
-                return Result.Failure(Error.NotFound("DeletePositionCommand", request.Id));
+                return Result.Failure(Error.NotFoundById("DeletePositionCommand", request.Id));
 
             await _repository.DeleteAsync(existingDepartment, cancellationToken);
             await _unitOfWork.SaveAsync(cancellationToken);

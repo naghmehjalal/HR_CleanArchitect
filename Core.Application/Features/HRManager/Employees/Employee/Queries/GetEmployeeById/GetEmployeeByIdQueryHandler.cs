@@ -37,7 +37,7 @@ public class GetEmployeeByIdQueryHandler(IEmployeeRepository repository, IMapper
     {
         var employee = await repository.GetByIdAsync(request.Id, cancellationToken);
         if (employee is null)
-            return Error.NotFound("Employee", request.Id);
+            return Error.NotFoundById("Employee", request.Id);
 
         return mapper.Map<EmployeeDetailsDTO>(employee);
     }
