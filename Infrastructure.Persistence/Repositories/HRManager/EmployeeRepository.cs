@@ -18,4 +18,8 @@ public class EmployeeRepository(PersistenceContext context)
 
     public void SetOriginalRowVersion(Employee employee, byte[] rowVersion)
         => Context.Entry(employee).Property(e => e.RowVersion).OriginalValue = rowVersion;
+
+    public async Task<bool> HasDependenciesAsync(Guid employeeId, CancellationToken ct = default)
+    => await Context.EmployeePositions.AnyAsync(p => p.EmployeeId == employeeId, ct)
+       || await Context.LeaveRequests.AnyAsync(l => l.EmployeeId == employeeId, ct);
 }

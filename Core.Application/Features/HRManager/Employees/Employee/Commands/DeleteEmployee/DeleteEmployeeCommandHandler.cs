@@ -1,30 +1,28 @@
 ﻿using Core.Application.Contracts;
+using Core.Application.Contracts.Persistence;
 
 namespace Core.Application.Features.HRManager.Employees.Employee.Commands.DeleteEmployee;
-public class DeleteEmployeeCommandHandler :IRequestHandler<DeleteEmployeeCommand, Result>
-{
-    private readonly IEmployeeRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
-    public DeleteEmployeeCommandHandler(IEmployeeRepository repository, 
+
+public class DeleteEmployeeCommandHandler(
+    IEmployeeRepository repository,
     IUnitOfWork unitOfWork)
+    : IRequestHandler<DeleteEmployeeCommand, Result>
+{
+    public async Task<Result> Handle(
+        DeleteEmployeeCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-    }
-    public async Task<Result> Handle(DeleteEmployeeCommand request, CancellationToken cancellationToken)
-    {
-        //var validateor = new DeleteEmployeeCommandvalidator();
-        //var validationResult = await validateor.ValidateAsync(request);
+        var employee = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (employee is null)
+            return Result.Failure(Error.NotFoundById("Employee", request.Id));
 
-        //if (!validationResult.IsValid)
-        //    return Result.Failure(Error.Validation("DeleteEmployeeCommand", validationResult));
-           
-        var existingEmployee = await _repository.GetByIdAsync(request.Id, cancellationToken);
-        if (existingEmployee is null)
-            return Result.Failure(Error.NotFoundById("DeleteEmployeeCommand", request.Id));
+        if (await repository.HasDependenciesAsync(request.Id, cancellationToken))
+            return Result.Failure(Error.Conflict(
+                "Employee.HasDependencies",
+                "این کارمند دارای سمت یا درخواست مرخصی است و قابل حذف نیست."));
 
-        await _repository.DeleteAsync(existingEmployee, cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
+        await repository.DeleteAsync(employee, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
+
         return Result.Success();
     }
 }

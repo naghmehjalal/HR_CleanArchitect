@@ -1,37 +1,25 @@
 ﻿using Core.Application.Contracts;
-
 namespace Core.Application.Features.HRManager.Organization.Department.Commands.DeleteDepartment;
 
-public class DeleteDepartmentCommandHandler : IRequestHandler<DeleteDepartmentCommand, Result>
-{
-    private readonly IDepartmentRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public DeleteDepartmentCommandHandler(IDepartmentRepository repository, IMapper mapper,
+public class DeleteDepartmentCommandHandler(
+    IDepartmentRepository repository,
     IUnitOfWork unitOfWork)
+    : IRequestHandler<DeleteDepartmentCommand, Result>
+{
+    public async Task<Result> Handle(
+        DeleteDepartmentCommand request, CancellationToken cancellationToken)
     {
-        _repository=repository;
-        _mapper=mapper;
-        _unitOfWork=unitOfWork;
-    }
+        var department = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (department is null)
+            return Result.Failure(Error.NotFoundById("Department", request.Id));
 
-    public async Task<Result> Handle(DeleteDepartmentCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new DeleteDepartmentCommandValidator();
-        //var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        if (await repository.HasPositionsAsync(request.Id, cancellationToken))
+            return Result.Failure(Error.Conflict(
+                "Department.HasPositions", "این دپارتمان دارای سمت است و قابل حذف نیست."));
 
-        //if (!validationResult.IsValid)
-        //    return Result.Failure(Error.Validation("DeleteDepartmentCommand", validationResult));
+        await repository.DeleteAsync(department, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
-        var existingDepartment = await _repository.GetByIdAsync(request.Id, cancellationToken);
-        if (existingDepartment is null)
-            return Result.Failure(Error.NotFoundById("DeleteDepartmentCommand", request.Id));
-
-
-        await _repository.DeleteAsync(existingDepartment, cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
         return Result.Success();
-
     }
 }

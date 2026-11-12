@@ -2,7 +2,7 @@
 
 namespace Core.Application.DTOs.HR.Organization.Department;
 
-public class UpdateDepartmentDTO:BaseDTO
+public class UpdateDepartmentDTO
 {
     public string Name { get; set; } = null!;
 }

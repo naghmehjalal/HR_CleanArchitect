@@ -13,7 +13,9 @@ public class DepartmentConfiguration :AuditableEntityConfiguration<Department>
 
        // builder.HasKey(x => x.Id);
         builder.Property(x => x.Name).HasMaxLength(NameConsts.MaxLength).IsRequired();
-        builder.HasIndex(x => x.Name).IsUnique();
+        builder.HasIndex(x => x.Name)
+               .IsUnique()
+               .HasFilter("[IsDeleted] = 0");
 
         builder.HasMany( p => p.Positions)
             .WithOne(p => p.Department)

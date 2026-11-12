@@ -3,8 +3,5 @@ namespace Core.Application.Features.HRManager.Organization.Department.Commands.D
 public class DeleteDepartmentCommandValidator :AbstractValidator<DeleteDepartmentCommand>
 {
     public DeleteDepartmentCommandValidator()
-    {
-        RuleFor(x => x.Id)
-            .RequiredGuid();
-    }
+    => RuleFor(x => x.Id).RequiredGuid();
 }

@@ -1,34 +1,27 @@
 ﻿using Core.Application.Contracts;
+using DepartmentEntity = Core.Domain.Entities.Organization.Department;
 
 namespace Core.Application.Features.HRManager.Organization.Department.Commands.CreateDepartment;
-public class CreateDepartmentCommandHandler : IRequestHandler<CreateDepartmentCommand, Result<Guid>>
+
+public class CreateDepartmentCommandHandler(
+    IDepartmentRepository repository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<CreateDepartmentCommand, Result<Guid>>
 {
-    private readonly IDepartmentRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public CreateDepartmentCommandHandler(IDepartmentRepository repository, IMapper mapper,
-        IUnitOfWork unitOfWork)
+    public async Task<Result<Guid>> Handle(
+        CreateDepartmentCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-    }
+        var dto = request.CreateDepartmentDTO;
+        dto.Name = dto.Name.Trim();
 
-    public async Task<Result<Guid>> Handle(CreateDepartmentCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new CreateDepartmentCommandValidator();
-        //var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        if (await repository.NameExistsAsync(dto.Name, null, cancellationToken))
+            return Error.Conflict("Department.NameExists", "دپارتمانی با این نام قبلاً ثبت شده است.");
 
-        //if (!validationResult.IsValid)
-        //{
-        //    return Result<Guid>.Failure(
-        //      Error.Validation("CreateDepartmentCommand", validationResult));
-        //}
-        var department = _mapper.Map<Domain.Entities.Organization.Department>(request.CreateDepartmentDTO);
-        await _repository.CreateAsync(department, cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
+        var department = mapper.Map<DepartmentEntity>(dto);
+        await repository.CreateAsync(department, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
-        return Result<Guid>.Success(department.Id);
+        return department.Id;
     }
 }

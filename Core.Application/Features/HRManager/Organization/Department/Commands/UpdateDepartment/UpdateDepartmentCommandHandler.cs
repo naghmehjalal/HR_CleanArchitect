@@ -1,35 +1,27 @@
 ﻿using Core.Application.Contracts;
-namespace Core.Application.Features.HRManager.Organization.Department.Commands.UpdateDepartment
+namespace Core.Application.Features.HRManager.Organization.Department.Commands.UpdateDepartment;
+public class UpdateDepartmentCommandHandler(
+    IDepartmentRepository repository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<UpdateDepartmentCommand, Result>
 {
-    public class UpdateDepartmentCommandHandler : IRequestHandler<UpdateDepartmentCommand, Result>
+    public async Task<Result> Handle(
+        UpdateDepartmentCommand request, CancellationToken cancellationToken)
     {
-        private readonly IDepartmentRepository _repository;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
+        var dto = request.UpdateDepartmentDTO;
+        dto.Name = dto.Name.Trim();
 
-        public UpdateDepartmentCommandHandler(IDepartmentRepository repository, IMapper mapper,
-            IUnitOfWork unitOfWork)
-        {
-            _repository = repository;
-            _mapper = mapper;
-            _unitOfWork = unitOfWork;
-        }
+        var department = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (department is null)
+            return Result.Failure(Error.NotFoundById("Department", request.Id));
 
-        public async Task<Result> Handle(UpdateDepartmentCommand request, CancellationToken cancellationToken)
-        {
-            //var validator = new UpdateDepartmentCommandValidator();
-            //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+        if (await repository.NameExistsAsync(dto.Name, request.Id, cancellationToken))
+            return Result.Failure(Error.Conflict(
+                "Department.NameExists", "دپارتمانی با این نام قبلاً ثبت شده است."));
 
-            //if (!validatorResult.IsValid)
-            //    return Result<Guid>.Failure(Error.Validation("UpdateDepartmentCommand", validatorResult));
-
-            var existingDepartment = await _repository.GetByIdAsync(request.Id);
-            if (existingDepartment == null)
-                return Result<Guid>.Failure(Error.NotFoundById("UpdateDepartmentCommand", request.Id));
-
-            _mapper.Map(request.UpdateDepartmentDTO, existingDepartment);
-            await _unitOfWork.SaveAsync(cancellationToken);
-            return Result<Guid>.Success();
-        }
+        mapper.Map(dto, department);
+        await unitOfWork.SaveAsync(cancellationToken);
+        return Result.Success();
     }
 }
