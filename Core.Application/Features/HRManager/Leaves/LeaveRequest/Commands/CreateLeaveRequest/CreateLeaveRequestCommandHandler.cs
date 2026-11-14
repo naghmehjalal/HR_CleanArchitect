@@ -1,37 +1,38 @@
 ﻿using Core.Application.Contracts;
+using Core.Domain.Enums;
+using LeaveRequestEntity = Core.Domain.Entities.Leaves.LeaveRequest;
 
-namespace Core.Application.Features.HRManager.Leaves.LeaveRequest.Commands.CreateLeaveRequest
+namespace Core.Application.Features.HRManager.Leaves.LeaveRequest.Commands.CreateLeaveRequest;
+
+public class CreateLeaveRequestCommandHandler(
+    ILeaveRequestRepository leaveRequestRepository,
+    IEmployeeRepository employeeRepository,
+    ILeaveTypeRepository leaveTypeRepository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork) : IRequestHandler<CreateLeaveRequestCommand, Result<Guid>>
 {
-    public class CreateLeaveRequestCommandHandler : IRequestHandler<CreateLeaveRequestCommand, Result<Guid>>
+    public async Task<Result<Guid>> Handle(
+        CreateLeaveRequestCommand request, CancellationToken cancellationToken)
     {
+        var dto = request.CreateLeaveRequestDTO;
 
-        private readonly ILeaveRequestRepository _repository;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
+        if (!await employeeRepository.ExistAsync(dto.EmployeeId, cancellationToken))
+            return Error.NotFoundById("Employee", dto.EmployeeId);
 
-        public CreateLeaveRequestCommandHandler(ILeaveRequestRepository repository,
-            IMapper mapper, IUnitOfWork unitOfWork)
-        {
-            _repository=repository;
-            _mapper=mapper;
-            _unitOfWork=unitOfWork;
-        }
+        if (!await leaveTypeRepository.ExistAsync(dto.LeaveTypeId, cancellationToken))
+            return Error.NotFoundById("LeaveType", dto.LeaveTypeId);
 
-        public async Task<Result<Guid>> Handle(CreateLeaveRequestCommand request, CancellationToken cancellationToken)
-        {
-            //var validator = new CreateLeaveRequestCommandValidator();
-            //var validationResult = await validator.ValidateAsync(request);
+        if (await leaveRequestRepository.OverlapsAsync(
+                dto.EmployeeId, dto.StartDate, dto.EndDate, ct: cancellationToken))
+            return Error.Conflict(
+                "StartDate", "این کارمند در این بازه‌ی زمانی مرخصی دیگری دارد.");
 
-            //if (!validationResult.IsValid)
-            //{
-            //    return Result<Guid>.Failure(
-            //   Error.Validation("CreateLeaveRequestCommand", validationResult));
-            //}
-            var leave = _mapper.Map<Domain.Entities.Leaves.LeaveRequest>(request.CreateLeaveRequestDTO);
-            await _repository.CreateAsync(leave, cancellationToken);
-            await _unitOfWork.SaveAsync(cancellationToken);
+        var leaveRequest = mapper.Map<LeaveRequestEntity>(dto);
+        leaveRequest.Status = LeaveRequestStatus.Pending;
 
-            return Result<Guid>.Success(leave.Id);
-        }
+        await leaveRequestRepository.CreateAsync(leaveRequest, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
+
+        return Result<Guid>.Success(leaveRequest.Id);
     }
 }

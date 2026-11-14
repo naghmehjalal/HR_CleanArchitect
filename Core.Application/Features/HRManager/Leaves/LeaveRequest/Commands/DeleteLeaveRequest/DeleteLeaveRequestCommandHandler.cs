@@ -1,36 +1,27 @@
 ﻿using Core.Application.Contracts;
+using Core.Domain.Enums;
+
 namespace Core.Application.Features.HRManager.Leaves.LeaveRequest.Commands.DeleteLeaveRequest;
 
-public class DeleteLeaveRequestCommandHandler : IRequestHandler<DeleteLeaveRequestCommand, Result>
+public class DeleteLeaveRequestCommandHandler(
+    ILeaveRequestRepository leaveRequestRepository,
+    IUnitOfWork unitOfWork) : IRequestHandler<DeleteLeaveRequestCommand, Result>
 {
-    private readonly ILeaveRequestRepository _repository;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public DeleteLeaveRequestCommandHandler(ILeaveRequestRepository repository,
-        IMapper mapper, IUnitOfWork unitOfWork)
+    public async Task<Result> Handle(
+        DeleteLeaveRequestCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _unitOfWork = unitOfWork;
-    }
+        var leaveRequest = await leaveRequestRepository.GetByIdAsync(
+            request.Id, cancellationToken);
+        if (leaveRequest is null)
+            return Result.Failure(Error.NotFoundById("LeaveRequest", request.Id));
 
-    public async Task<Result> Handle(DeleteLeaveRequestCommand request, CancellationToken cancellationToken)
-    {
-        //var validateor = new DeleteLeaveRequestCommandValidation();
-        //var validationResult = await validateor.ValidateAsync(request);
+        if (leaveRequest.Status is not (LeaveRequestStatus.Pending or LeaveRequestStatus.Cancelled))
+            return Result.Failure(Error.Conflict(
+                "Status", "فقط درخواست «در انتظار» یا «لغوشده» قابل حذف است."));
 
-        //if (!validationResult.IsValid)
-        //{
-        //    return Result.Failure(Error.Validation("DeleteLeaveRequestCommand", validationResult));
-        //}
-        var existingLeave = await _repository.GetByIdAsync(request.Id, cancellationToken);
-        if (existingLeave is null)
-        {
-            return Result.Failure(Error.NotFoundById("DeleteLeaveRequestCommand", request.Id));
+        await leaveRequestRepository.DeleteAsync(leaveRequest, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
-        }
-
-        await _repository.DeleteAsync(existingLeave, cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
         return Result.Success();
     }
 }

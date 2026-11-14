@@ -2,7 +2,4 @@
 
 namespace Core.Application.Features.HRManager.Leaves.LeaveRequest.Queries.GetLeaveRequestList;
 
-public class GetLeaveRequestListQuery :IRequest<IReadOnlyList<LeaveRequestListDTO>>
-{
-    
-}
+public class GetLeaveRequestListQuery : IRequest<IReadOnlyList<LeaveRequestListDTO>>;
