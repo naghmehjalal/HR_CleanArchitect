@@ -1,24 +1,27 @@
 ﻿using Core.Application.DTOs.HR.Employees.EmployeePosition;
-using Core.Application.Exceptions;
+
 namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Queries.GetEmployeePositionById;
 
-public class GetEmployeePositionByIdQueryHandler : IRequestHandler<GetEmployeePositionByIdQuery, EmployeePositionDetailsDTO>
+public class GetEmployeePositionByIdQueryHandler(
+    IEmployeePositionRepository employeePositionRepository,
+    IMapper mapper,
+    TimeProvider timeProvider)
+    : IRequestHandler<GetEmployeePositionByIdQuery, Result<EmployeePositionDetailsDTO>>
 {
-    private readonly IEmployeePositionRepository _repository;
-    private readonly IMapper _mapper;
-
-    public GetEmployeePositionByIdQueryHandler(IEmployeePositionRepository repository
-        , IMapper mapper)
+    public async Task<Result<EmployeePositionDetailsDTO>> Handle(
+        GetEmployeePositionByIdQuery request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _mapper = mapper;
-    }
-    public async Task<EmployeePositionDetailsDTO> Handle(GetEmployeePositionByIdQuery request, CancellationToken cancellationToken)
-    {
-        var employeePosition = await _repository.GetByIdAsync(request.Id, cancellationToken);
-        if (employeePosition == null)
-            throw new NotFoundException(nameof(EmployeePosition), request.Id);
+        var employeePosition = await employeePositionRepository.GetByIdWithDetailsAsync(
+            request.Id, cancellationToken);
 
-        return _mapper.Map<EmployeePositionDetailsDTO>(employeePosition);
+        if (employeePosition is null)
+            return Error.NotFoundById("EmployeePosition", request.Id);
+
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().DateTime);
+
+        var dto = mapper.Map<EmployeePositionDetailsDTO>(employeePosition);
+        dto.Status = employeePosition.CalculateStatus(today);
+
+        return dto;
     }
 }

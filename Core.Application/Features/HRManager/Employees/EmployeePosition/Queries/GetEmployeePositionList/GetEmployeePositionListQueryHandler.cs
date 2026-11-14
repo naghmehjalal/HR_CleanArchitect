@@ -1,23 +1,23 @@
 ﻿using Core.Application.DTOs.HR.Employees.EmployeePosition;
-using Core.Application.Features.HRManager.Employees.EmployeePosition.Queries.GetEmployeeListPosition;
 
-namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Queries.GetEmployeePositionList
+namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Queries.GetEmployeePositionList;
+
+public class GetEmployeePositionListQueryHandler(
+    IEmployeePositionRepository employeePositionRepository,
+    IMapper mapper,
+    TimeProvider timeProvider)
+    : IRequestHandler<GetEmployeePositionListQuery, IReadOnlyList<EmployeePositionListDTO>>
 {
-    public class GetEmployeePositionListQueryHandler : IRequestHandler<GetEmployeePositionListQuery, IReadOnlyList<EmployeePositionListDTO>>
+    public async Task<IReadOnlyList<EmployeePositionListDTO>> Handle(
+        GetEmployeePositionListQuery request, CancellationToken cancellationToken)
     {
-        private readonly IEmployeePositionRepository _repository;
-        private readonly IMapper _mapper;
-        public GetEmployeePositionListQueryHandler(IEmployeePositionRepository repository
-            , IMapper mapper)
-        {
-            _repository = repository;
-            _mapper = mapper;
-        }
+        var items = await employeePositionRepository.GetAllWithDetailsAsync(cancellationToken);
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().DateTime);
 
-        public async Task<IReadOnlyList<EmployeePositionListDTO>> Handle(GetEmployeePositionListQuery request, CancellationToken cancellationToken)
-        {
-            var employeePositionList = await _repository.GetAllAsync(cancellationToken);
-            return _mapper.Map<IReadOnlyList<EmployeePositionListDTO>>(employeePositionList);
-        }
+        var dtos = mapper.Map<List<EmployeePositionListDTO>>(items);
+        for (var i = 0; i < dtos.Count; i++)
+            dtos[i].Status = items[i].CalculateStatus(today);
+
+        return dtos;
     }
 }

@@ -1,9 +1,6 @@
 ﻿using Core.Application.DTOs.HR.Employees.EmployeePosition;
-
-namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Commands.CreateEmployeePosition
+namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Commands.CreateEmployeePosition;
+public class CreateEmployeePositionCommand : IRequest<Result<Guid>>
 {
-    public class CreateEmployeePositionCommand : IRequest<Result<Guid>>
-    {
-        public CreateEmployeePositionDTO CreateEmployeePositionDTO { get; set; } = null!;
-    }
+    public CreateEmployeePositionDTO CreateEmployeePositionDTO { get; set; } = null!;
 }

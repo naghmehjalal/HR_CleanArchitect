@@ -19,6 +19,7 @@ public static class DependencyInjection
         });
 
         services.AddAutoMapper(cfg => { }, assembly);
+        services.AddSingleton(TimeProvider.System);
 
         return services;
     }

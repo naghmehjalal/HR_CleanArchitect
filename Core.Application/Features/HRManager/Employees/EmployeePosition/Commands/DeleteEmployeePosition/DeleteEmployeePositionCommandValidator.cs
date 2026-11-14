@@ -1,11 +1,9 @@
 ﻿using Core.Application.Common.Validation;
-namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Commands.DeleteEmployeePosition
+namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Commands.DeleteEmployeePosition;
+public class DeleteEmployeePositionCommandValidator : AbstractValidator<DeleteEmployeePositionCommand>
 {
-    public class DeleteEmployeePositionCommandValidator :AbstractValidator<DeleteEmployeePositionCommand>
+    public DeleteEmployeePositionCommandValidator()
     {
-        public DeleteEmployeePositionCommandValidator()
-        {
-            RuleFor(x => x.Id).RequiredGuid();
-        }
+        RuleFor(x => x.Id).RequiredGuid();
     }
 }

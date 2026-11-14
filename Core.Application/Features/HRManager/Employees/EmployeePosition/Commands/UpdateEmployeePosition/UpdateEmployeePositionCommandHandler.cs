@@ -1,42 +1,41 @@
 ﻿using Core.Application.Contracts;
-
 namespace Core.Application.Features.HRManager.Employees.EmployeePosition.Commands.UpdateEmployeePosition;
 
-public class UpdateEmployeePositionCommandHandler : IRequestHandler<UpdateEmployeePositionCommand, Result>
+public class UpdateEmployeePositionCommandHandler(
+    IEmployeePositionRepository employeePositionRepository,
+    IPositionRepository positionRepository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork,
+    TimeProvider timeProvider) : IRequestHandler<UpdateEmployeePositionCommand, Result>
 {
-    private readonly IEmployeePositionRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public UpdateEmployeePositionCommandHandler(IEmployeePositionRepository repository, IMapper mapper,
-    IUnitOfWork unitOfWork)
+    public async Task<Result> Handle(
+        UpdateEmployeePositionCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-    }
+        var employeePosition = await employeePositionRepository.GetByIdAsync(
+            request.Id, cancellationToken);
+        if (employeePosition is null)
+            return Result.Failure(Error.NotFoundById("EmployeePosition", request.Id));
 
-    public async Task<Result> Handle(UpdateEmployeePositionCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new UpdateEmployeePositionCommandValidator();
-        //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+        var dto = request.UpdateEmployeePositionDTO;
 
-        //if (!validatorResult.IsValid)
-        //{
-        //    return Result<Guid>.Failure(
-        //      Error.Validation("UpdateEmployeePositionCommand", validatorResult));
+        if (dto.PositionId != employeePosition.PositionId &&
+            !await positionRepository.ExistAsync(dto.PositionId, cancellationToken))
+            return Result.Failure(Error.NotFoundById("Position", dto.PositionId));
 
-        //}
+        if (await employeePositionRepository.OverlapsAsync(
+                employeePosition.EmployeeId, dto.StartDate, dto.EndDate,
+                excludeId: employeePosition.Id, ct: cancellationToken))
+            return Result.Failure(Error.Conflict(
+                "StartDate", "این کارمند در این بازه‌ی زمانی سمت دیگری دارد."));
 
-        var existingEmployeePosition = await _repository.GetByIdAsync(request.Id);
-        if (existingEmployeePosition == null)
-        {
-            return Result<Guid>.Failure(
-                Error.NotFoundById("UpdateEmployeePositionCommand", request.Id));
-        }
+        var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().DateTime);
 
-        _mapper.Map(request.UpdateEmployeePositionDTO, existingEmployeePosition);
-        await _unitOfWork.SaveAsync(cancellationToken);
-        return Result<Guid>.Success();
+        mapper.Map(dto, employeePosition);
+        employeePosition.Status = employeePosition.CalculateStatus(today);
+
+        await employeePositionRepository.UpdateAsync(employeePosition, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
+
+        return Result.Success();
     }
 }
