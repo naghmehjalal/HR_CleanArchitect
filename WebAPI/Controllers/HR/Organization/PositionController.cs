@@ -1,5 +1,4 @@
-﻿using Core.Application.Common.Results;
-using Core.Application.DTOs.HR.Organization.Position;
+﻿using Core.Application.DTOs.HR.Organization.Position;
 using Core.Application.Features.HRManager.Organization.Position.Commands.CreatePosition;
 using Core.Application.Features.HRManager.Organization.Position.Commands.DeletePosition;
 using Core.Application.Features.HRManager.Organization.Position.Commands.UpdatePosition;
@@ -7,67 +6,61 @@ using Core.Application.Features.HRManager.Organization.Position.Queries.GetPosit
 using Core.Application.Features.HRManager.Organization.Position.Queries.GetPositionList;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using WebAPI.Extensions;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+namespace WebAPI.Controllers.HR.Organization;
 
-namespace WebAPI.Controllers.HR.Organization
+[Route("api/[controller]")]
+public class PositionController : ApiControllerBase
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class PositionController : ControllerBase
+    public PositionController(IMediator mediator) : base(mediator)
     {
-        private readonly IMediator _mediator;
-        public PositionController(IMediator mediator)
-        {
-            this._mediator = mediator;
-        }
-
-        // GET: api/<PositionController>
-        [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<PositionListDTO>>> Get()
-        {
-            var positionList = await _mediator.Send(new GetPositionListQuery());
-            if (positionList == null || !positionList.Any())
-                return NoContent();
-
-            return Ok(positionList);
-        }
-        // GET api/<PositionController>/5
-        [HttpGet("{id:guid}")]
-        public async Task<ActionResult<PositionListDTO>> Get(Guid id)
-        {
-            var position = await _mediator.Send(new GetPositionByIdQuery { Id = id });
-            if (position == null)
-                return NotFound();
-
-            return Ok(position);
-        }
-
-        // POST api/<PositionController>
-        [HttpPost]
-        public async Task<ActionResult<Result<Guid>>> Post([FromBody] CreatePositionDTO createPositionDTO)
-        {
-            var command = new CreatePositionCommand { CreatePositionDTO = createPositionDTO };
-            var response = await _mediator.Send(command);
-            return CreatedAtAction(nameof(Get), new { id = response.Value }, response);
-        }
-
-        // PUT api/<PositionController>/5
-        [HttpPut("{id:guid}")]
-        public async Task<ActionResult<Result<Guid>>> Put(Guid id, [FromBody] UpdatePositionDTO updatePositionDTO)
-        {
-            var command = new UpdatePositionCommand { Id = id, UpdatePositionDTO = updatePositionDTO };
-            var response = await _mediator.Send(command);
-            return Ok(response);
-        }
-
-        // DELETE api/<PositionController>/5
-        [HttpDelete("{id:guid}")]
-        public async Task<ActionResult<Result<Guid>>> Delete(Guid id)
-        {
-            var command = new DeletePositionCommand { Id = id };
-            var response = await _mediator.Send(command);
-            return Ok(response);
-        }
     }
+
+    [HttpGet]
+    [ProducesResponseType(typeof(IReadOnlyList<PositionListDTO>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken ct)
+        => Ok(await Mediator.Send(new GetPositionListQuery(), ct));
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType(typeof(PositionDetailsDTO), StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+        => HandleResult(await Mediator.Send(new GetPositionByIdQuery { Id = id }, ct));
+
+    [HttpPost]
+    [ProducesResponseType(StatusCodes.Status201Created)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreatePositionDTO dto, CancellationToken ct)
+    {
+        var result = await Mediator.Send(
+            new CreatePositionCommand { CreatePositionDTO = dto }, ct);
+
+        return result.IsSuccess
+            ? CreatedAtAction(nameof(GetById), new { id = result.Value }, new { id = result.Value })
+            : result.ToProblem();
+
+    }
+
+    [HttpPut("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Update(
+        Guid id, [FromBody] UpdatePositionDTO dto, CancellationToken ct)
+        => HandleResult(await Mediator.Send(
+            new UpdatePositionCommand { Id = id, UpdatePositionDTO = dto }, ct));
+
+    [HttpDelete("{id:guid}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+        => HandleResult(await Mediator.Send(new DeletePositionCommand { Id = id }, ct));
 }

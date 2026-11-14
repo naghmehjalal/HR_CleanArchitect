@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using Core.Application.Common.Mapping;
 using Core.Application.DTOs.HR.Employees.Employee;
 using Core.Domain.Entities.Employees;
 
@@ -19,12 +19,6 @@ public class EmployeeProfile : Profile
 
         CreateMap<UpdateEmployeeDTO, Employee>()
             .ForMember(x => x.RowVersion, opt => opt.Ignore()) // جدا در Repository ست می‌شود
-            .ForMember(x => x.CreatedAtUtc, opt => opt.Ignore())
-            .ForMember(x => x.CreatedBy, opt => opt.Ignore())
-            .ForMember(x => x.ModifiedAtUtc, opt => opt.Ignore())
-            .ForMember(x => x.ModifiedBy, opt => opt.Ignore())
-            .ForMember(x => x.DeletedAtUtc, opt => opt.Ignore())
-            .ForMember(x => x.DeletedBy, opt => opt.Ignore())
-            .ForMember(x => x.IsDeleted, opt => opt.Ignore());
+            .IgnoreAuditFields();
     }
 }

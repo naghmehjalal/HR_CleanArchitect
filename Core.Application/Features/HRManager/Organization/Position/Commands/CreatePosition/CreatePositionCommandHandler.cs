@@ -1,34 +1,33 @@
 ﻿using Core.Application.Contracts;
+using PositionEntity = Core.Domain.Entities.Organization.Position;
+
 namespace Core.Application.Features.HRManager.Organization.Position.Commands.CreatePosition;
 
-public class CreatePositionCommandHandler : IRequestHandler<CreatePositionCommand, Result<Guid>>
+public class CreatePositionCommandHandler(
+    IPositionRepository positionRepository,
+    IDepartmentRepository departmentRepository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork) : IRequestHandler<CreatePositionCommand, Result<Guid>>
 {
-    private readonly IPositionRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-    public CreatePositionCommandHandler(IPositionRepository repository, IMapper mapper,
-        IUnitOfWork unitOfWork)
+    public async Task<Result<Guid>> Handle(
+        CreatePositionCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-    }
+        var dto = request.CreatePositionDTO;
+        var title = dto.Title.Trim();
 
-    public async Task<Result<Guid>> Handle(CreatePositionCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new CreatePositionCommandValidator();
-        //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
-        //if (!validatorResult.IsValid)
-        //{
-        //    return Result<Guid>.Failure(
-        //    Error.Validation("CreatePositionCommand", validatorResult));
-        //}
+        if (!await departmentRepository.ExistAsync(dto.DepartmentId, cancellationToken))
+            return Error.NotFoundById("Department", dto.DepartmentId);
 
-        var position = _mapper.Map<Domain.Entities.Organization.Position>(request.CreatePositionDTO);
-        await _repository.CreateAsync(position, cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
+        if (await positionRepository.TitleExistsAsync(
+                dto.DepartmentId, title, ct: cancellationToken))
+            return Error.Conflict("Title", "در این دپارتمان سمتی با همین عنوان وجود دارد.");
+
+        var position = mapper.Map<PositionEntity>(dto);
+        position.Title = title;
+
+        await positionRepository.CreateAsync(position, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
         return Result<Guid>.Success(position.Id);
-
     }
 }

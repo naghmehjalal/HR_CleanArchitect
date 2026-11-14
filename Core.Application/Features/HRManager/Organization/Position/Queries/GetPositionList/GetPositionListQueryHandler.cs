@@ -1,21 +1,15 @@
 ﻿using Core.Application.DTOs.HR.Organization.Position;
 
-namespace Core.Application.Features.HRManager.Organization.Position.Queries.GetPositionList
+namespace Core.Application.Features.HRManager.Organization.Position.Queries.GetPositionList;
+
+public class GetPositionListQueryHandler(
+    IPositionRepository positionRepository,
+    IMapper mapper) : IRequestHandler<GetPositionListQuery, IReadOnlyList<PositionListDTO>>
 {
-    public class GetPositionListQueryHandler : IRequestHandler<GetPositionListQuery, IReadOnlyList<PositionListDTO>>
+    public async Task<IReadOnlyList<PositionListDTO>> Handle(
+        GetPositionListQuery request, CancellationToken cancellationToken)
     {
-        private readonly IPositionRepository _repository;
-        private readonly IMapper _mapper;
-        public GetPositionListQueryHandler(IPositionRepository repository
-            , IMapper mapper)
-        {
-            _repository = repository;
-            _mapper = mapper;
-        }
-        public async Task<IReadOnlyList<PositionListDTO>> Handle(GetPositionListQuery request, CancellationToken cancellationToken)
-        {
-            var positionList = await _repository.GetAllAsync(cancellationToken);
-            return _mapper.Map<IReadOnlyList<PositionListDTO>>(positionList);
-        }
+        var positions = await positionRepository.GetAllWithDepartmentAsync(cancellationToken);
+        return mapper.Map<IReadOnlyList<PositionListDTO>>(positions);
     }
 }

@@ -1,12 +1,11 @@
 ﻿using Core.Application.Common.Validation;
 
-namespace Core.Application.Features.HRManager.Organization.Position.Commands.DeletePosition
+namespace Core.Application.Features.HRManager.Organization.Position.Commands.DeletePosition;
+
+public class DeletePositionCommandValidator : AbstractValidator<DeletePositionCommand>
 {
-    public class DeletePositionCommandValidator : AbstractValidator<DeletePositionCommand>
+    public DeletePositionCommandValidator()
     {
-        public DeletePositionCommandValidator()
-        {
-            RuleFor(x => x.Id).RequiredGuid();
-        }
+        RuleFor(x => x.Id).RequiredGuid();
     }
 }

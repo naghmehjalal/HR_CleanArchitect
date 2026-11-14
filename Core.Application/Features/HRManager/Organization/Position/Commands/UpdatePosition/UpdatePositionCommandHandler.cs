@@ -1,35 +1,33 @@
 ﻿using Core.Application.Contracts;
-namespace Core.Application.Features.HRManager.Organization.Position.Commands.UpdatePosition
+
+namespace Core.Application.Features.HRManager.Organization.Position.Commands.UpdatePosition;
+
+public class UpdatePositionCommandHandler(
+    IPositionRepository positionRepository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork) : IRequestHandler<UpdatePositionCommand, Result>
 {
-    public class UpdatePositionCommandHandler : IRequestHandler<UpdatePositionCommand, Result>
+    public async Task<Result> Handle(
+        UpdatePositionCommand request, CancellationToken cancellationToken)
     {
-        private readonly IPositionRepository _repository;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
-       
-        public UpdatePositionCommandHandler(IPositionRepository repository, IMapper mapper,
-            IUnitOfWork unitOfWork)
-        {
-            _repository = repository;
-            _mapper = mapper;
-            _unitOfWork = unitOfWork;
-        }
+        var position = await positionRepository.GetByIdAsync(request.Id, cancellationToken);
+        if (position is null)
+            return Result.Failure(Error.NotFoundById("Position", request.Id));
 
-        public async Task<Result> Handle(UpdatePositionCommand request, CancellationToken cancellationToken)
-        {
-            //var validator = new UpdatePositionCommandValidator();
-            //var validatorResult = await validator.ValidateAsync(request,cancellationToken);
+        var dto = request.UpdatePositionDTO;
+        var title = dto.Title.Trim();
 
-            //if (!validatorResult.IsValid)
-            //    return Result<Guid>.Failure(Error.Validation("UpdatePositionCommand", validatorResult));
+        if (await positionRepository.TitleExistsAsync(
+                position.DepartmentId, title, excludeId: position.Id, ct: cancellationToken))
+            return Result.Failure(Error.Conflict(
+                "Title", "در این دپارتمان سمتی با همین عنوان وجود دارد."));
 
-            var existingPosition = await _repository.GetByIdAsync(request.Id);
-            if (existingPosition == null)
-                return Result<Guid>.Failure(Error.NotFoundById("UpdatePositionCommand", request.Id));
+        mapper.Map(dto, position);
+        position.Title = title;
 
-            _mapper.Map(request.UpdatePositionDTO, existingPosition);
-            await _unitOfWork.SaveAsync(cancellationToken);
-            return Result<Guid>.Success();
-        }
+        await positionRepository.UpdateAsync(position, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
+
+        return Result.Success();
     }
 }

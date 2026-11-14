@@ -1,36 +1,25 @@
 ﻿using Core.Application.Contracts;
-namespace Core.Application.Features.HRManager.Organization.Position.Commands.DeletePosition
+
+namespace Core.Application.Features.HRManager.Organization.Position.Commands.DeletePosition;
+
+public class DeletePositionCommandHandler(
+    IPositionRepository positionRepository,
+    IUnitOfWork unitOfWork) : IRequestHandler<DeletePositionCommand, Result>
 {
-    public class DeletePositionCommandHandler : IRequestHandler<DeletePositionCommand, Result>
+    public async Task<Result> Handle(
+        DeletePositionCommand request, CancellationToken cancellationToken)
     {
-        private readonly IPositionRepository _repository;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
+        var position = await positionRepository.GetByIdAsync(request.Id, cancellationToken);
+        if (position is null)
+            return Result.Failure(Error.NotFoundById("Position", request.Id));
 
-        public DeletePositionCommandHandler(IPositionRepository repository, IMapper mapper,
-            IUnitOfWork unitOfWork)
-        {
-            _repository = repository;
-            _mapper = mapper;
-            _unitOfWork = unitOfWork;
-        }
+        if (await positionRepository.HasEmployeesAsync(request.Id, cancellationToken))
+            return Result.Failure(Error.Conflict(
+                "Position", "این سمت به کارمند اختصاص داده شده و قابل حذف نیست."));
 
-        public  async Task<Result> Handle(DeletePositionCommand request, CancellationToken cancellationToken)
-        {
+        await positionRepository.DeleteAsync(position, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
-            //var validator = new DeletePositionCommandValidator();
-            //var validationResult = await validator.ValidateAsync(request, cancellationToken);
-
-            //if (!validationResult.IsValid)
-            //    return Result.Failure(Error.Validation("DeletePositionCommand", validationResult));
-
-            var existingDepartment = await _repository.GetByIdAsync(request.Id, cancellationToken);
-            if (existingDepartment is null)
-                return Result.Failure(Error.NotFoundById("DeletePositionCommand", request.Id));
-
-            await _repository.DeleteAsync(existingDepartment, cancellationToken);
-            await _unitOfWork.SaveAsync(cancellationToken);
-            return Result.Success();
-        }
+        return Result.Success();
     }
 }

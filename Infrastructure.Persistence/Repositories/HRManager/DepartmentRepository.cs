@@ -1,4 +1,5 @@
-﻿using Core.Domain.Entities.Organization;
+﻿using Core.Application.Contracts.Persistence;
+using Core.Domain.Entities.Organization;
 using Infrastructure.Persistence.Context;
 using Microsoft.EntityFrameworkCore;
 
