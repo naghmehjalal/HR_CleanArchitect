@@ -7,4 +7,8 @@
     <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
   </PropertyGroup>
 
-</Project>
+  <ItemGroup>
+    <Folder Include="Models\" />
+  </ItemGroup>
+
+ </Project>
