@@ -1,78 +1,55 @@
-﻿using Core.Application.Common.Results;
-using Core.Application.DTOs.HR.Qualifications.Education;
+﻿using Core.Application.DTOs.HR.Qualifications.Education;
 using Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.CreateEducation;
 using Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.DeleteEducation;
 using Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.UpdateEducation;
 using Core.Application.Features.HRManager.Qualifications.EducationManager.Queries.GetEducationById;
 using Core.Application.Features.HRManager.Qualifications.EducationManager.Queries.GetEducationList;
+using Core.Application.Features.HRManager.Qualifications.EducationManager.Queries.GetEducationsByEmployeeId;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+namespace WebAPI.Controllers.HR.Qualifications;
 
-namespace WebAPI.Controllers.HR.Qualifications
+public class EducationController(IMediator mediator) : ApiControllerBase(mediator)
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class EducationController : ControllerBase
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<EducationListDTO>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken ct)
+        => Ok(await Mediator.Send(new GetEducationListQuery(), ct));
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<EducationDetailsDTO>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+        => HandleResult(await Mediator.Send(new GetEducationByIdQuery { Id = id }, ct));
+
+    [HttpGet("by-employee/{employeeId:guid}")]
+    [ProducesResponseType<IReadOnlyList<EducationListDTO>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetByEmployeeId(Guid employeeId, CancellationToken ct)
+        => HandleResult(await Mediator.Send(
+            new GetEducationsByEmployeeIdQuery { EmployeeId = employeeId }, ct));
+
+    [HttpPost]
+    [ProducesResponseType<Guid>(StatusCodes.Status201Created)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreateEducationDTO dto, CancellationToken ct)
     {
-        private readonly IMediator _mediator;
-        public EducationController(IMediator mediator)
-        {
-            this._mediator = mediator;
-        }
-        // GET: api/<EducationController>
-        [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<EducationListDTO>>> Get()
-        {
-            var educationList = await _mediator.Send(new GetEducationListQuery());
-            if (educationList == null || !educationList.Any())
-                  return NoContent();
+        var result = await Mediator.Send(
+            new CreateEducationCommand { CreateEducationDTO = dto }, ct);
 
-            return Ok(educationList);
-        }
+        if (result.IsFailure)
+            return HandleResult(result);
 
-        // GET api/<EducationController>/5
-        [HttpGet("{id:guid}")]
-        public async Task<ActionResult<EducationDetailsDTO>> Get(Guid id)
-        {
-            var education = await _mediator.Send(new GetEducationByIdQuery { Id = id });
-            if (education == null)
-                return NotFound();
-
-            return Ok(education);
-        }
-
-        // POST api/<EducationController>
-        [HttpPost]
-        public async Task<ActionResult<Result<Guid>>> Post([FromBody] CreateEducationDTO educationDTO)
-        {
-            var command = new CreateEducationCommand { CreateEducationDTO = educationDTO };
-            var response = await _mediator.Send(command);
-            return CreatedAtAction(nameof(Get), new { id = response.Value }, response);
-        }
-
-        // PUT api/<EducationController>/5
-        [HttpPut("{id:guid}")]
-        public async Task<ActionResult<Result>> Put(Guid id, [FromBody] UpdateEducationDTO updateEducationDTO)
-        {
-            var command = new UpdateEducationCommand {Id=id,UpdateEducationDTO = updateEducationDTO };
-            var response = await _mediator.Send(command);
-            return Ok(response);
-        }
-
-        // DELETE api/<EducationController>/5
-        [HttpDelete("{id:guid}")]
-        public async Task<ActionResult<Result>> Delete(Guid id)
-        {
-            var command = new DeleteEducationCommand { Id = id };
-            var response = await _mediator.Send(command);
-
-            if (!response.IsSuccess)
-                return BadRequest(response);
-
-            return NoContent();
-
-        }
+        return CreatedAtAction(nameof(GetById), new { id = result.Value }, result.Value);
     }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(
+        Guid id, [FromBody] UpdateEducationDTO dto, CancellationToken ct)
+        => HandleResult(await Mediator.Send(
+            new UpdateEducationCommand { Id = id, UpdateEducationDTO = dto }, ct));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+        => HandleResult(await Mediator.Send(
+            new DeleteEducationCommand { Id = id }, ct));
 }

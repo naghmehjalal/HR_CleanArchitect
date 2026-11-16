@@ -1,28 +1,21 @@
 ﻿using Core.Application.DTOs.HR.Qualifications.Degree;
-using Core.Application.Exceptions;
-using Core.Domain.Entities.Qualifications;
 
-namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Queries.GetDegreeDetails
+namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Queries.GetDegreeDetails;
+
+public class GetDegreeByIdQueryHandler(
+    IDegreeRepository repository,
+    IMapper mapper)
+    : IRequestHandler<GetDegreeByIdQuery, Result<DegreeDetailsDTO>>
 {
-    public class GetDegreeByIdQueryHandler : IRequestHandler<GetDegreeByIdQuery, DegreeDetailsDTO>
+    public async Task<Result<DegreeDetailsDTO>> Handle(
+        GetDegreeByIdQuery request, CancellationToken cancellationToken)
     {
-        private readonly IDegreeRepository _repository;
-        private readonly IMapper _mapper;
+        var degree = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (degree is null)
+            return Result<DegreeDetailsDTO>.Failure(
+                Error.NotFoundById("Degree", request.Id));
 
-        public GetDegreeByIdQueryHandler(IDegreeRepository repository
-            , IMapper mapper)
-        {
-            _repository = repository;
-            _mapper = mapper;
-        }
-
-       public async Task<DegreeDetailsDTO> Handle(GetDegreeByIdQuery request, CancellationToken cancellationToken)
-        {
-           var degree= await _repository.GetByIdAsync(request.Id, cancellationToken);
-           if (degree == null)
-                throw new NotFoundException(nameof(Degree),request.Id);
-
-            return _mapper.Map<DegreeDetailsDTO>(degree);
-        }
+        return Result<DegreeDetailsDTO>.Success(
+            mapper.Map<DegreeDetailsDTO>(degree));
     }
 }

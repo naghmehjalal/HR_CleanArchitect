@@ -1,13 +1,11 @@
 ﻿using Core.Application.Common.Validation;
 
-namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.DeleteEducation
+namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.DeleteEducation;
+
+public class DeleteEducationCommandValidator : AbstractValidator<DeleteEducationCommand>
 {
-    public class DeleteEducationCommandValidator :AbstractValidator<DeleteEducationCommand>
+    public DeleteEducationCommandValidator()
     {
-        public DeleteEducationCommandValidator()
-        {
-            RuleFor(x => x.Id)
-                .RequiredGuid();
-        }
+        RuleFor(x => x.Id).RequiredGuid();
     }
 }

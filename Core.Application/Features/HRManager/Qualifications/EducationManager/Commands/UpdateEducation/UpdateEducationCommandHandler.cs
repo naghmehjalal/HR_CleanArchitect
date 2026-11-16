@@ -1,33 +1,33 @@
 ﻿using Core.Application.Contracts;
+
 namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.UpdateEducation;
-public class UpdateEducationCommandHandler : IRequestHandler<UpdateEducationCommand, Result>
+
+public class UpdateEducationCommandHandler(
+    IEducationRepository repository,
+    IDegreeRepository degreeRepository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<UpdateEducationCommand, Result>
 {
-    private readonly IEducationRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public UpdateEducationCommandHandler(IEducationRepository repository
-        , IMapper mapper
-        , IUnitOfWork unitOfWork)
+    public async Task<Result> Handle(
+        UpdateEducationCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-    }
-    public async Task<Result> Handle(UpdateEducationCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new UpdateEducationCommandValidator();
-        //var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        var education = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (education is null)
+            return Result.Failure(Error.NotFoundById("Education", request.Id));
 
-        //if (!validationResult.IsValid)
-        //    return Result<Guid>.Failure(Error.Validation("UpdateEducationCommand", validationResult));
+        var dto = request.UpdateEducationDTO;
+        dto.Institute = dto.Institute.Trim();
+        dto.FieldOfStudy = dto.FieldOfStudy.Trim();
 
-        var existingEducation = await _repository.GetByIdAsync(request.Id, cancellationToken);
-        if (existingEducation == null)
-            return Result<Guid>.Failure(Error.NotFoundById("UpdateEducationCommand", request.Id));
+        if (await degreeRepository.GetByIdAsync(dto.DegreeId, cancellationToken) is null)
+            return Result.Failure(Error.NotFoundById("Degree", dto.DegreeId));
 
-        _mapper.Map(request.UpdateEducationDTO, existingEducation);
-        await _unitOfWork.SaveAsync(cancellationToken);
-        return Result<Guid>.Success();
+        mapper.Map(dto, education);
+
+        await repository.UpdateAsync(education, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
+
+        return Result.Success();
     }
 }

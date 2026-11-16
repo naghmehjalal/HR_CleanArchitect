@@ -1,13 +1,11 @@
 ﻿using Core.Application.Common.Validation;
 
-namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree
+namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree;
+
+public class DeleteDegreeCommandValidator : AbstractValidator<DeleteDegreeCommand>
 {
-    public class DeleteDegreeCommandValidator : AbstractValidator<DeleteDegreeCommand>
+    public DeleteDegreeCommandValidator()
     {
-        public DeleteDegreeCommandValidator()
-        {
-            RuleFor(x => x.Id)
-                .RequiredGuid();
-        }
+        RuleFor(x => x.Id).RequiredGuid();
     }
 }

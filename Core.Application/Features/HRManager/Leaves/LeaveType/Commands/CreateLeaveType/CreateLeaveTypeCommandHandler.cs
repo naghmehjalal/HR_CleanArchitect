@@ -1,39 +1,29 @@
 ﻿using Core.Application.Contracts;
+using LeaveTypeEntity = Core.Domain.Entities.Leaves.LeaveType;
+
 namespace Core.Application.Features.HRManager.Leaves.LeaveType.Commands.CreateLeaveType;
-public class CreateLeaveTypeCommandHandler : IRequestHandler<CreateLeaveTypeCommand, Result<Guid>>
+
+public class CreateLeaveTypeCommandHandler(
+    ILeaveTypeRepository repository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<CreateLeaveTypeCommand, Result<Guid>>
 {
-    private readonly ILeaveTypeRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public CreateLeaveTypeCommandHandler(ILeaveTypeRepository repository,
-        IMapper mapper, IUnitOfWork unitOfWork)
+    public async Task<Result<Guid>> Handle(
+        CreateLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-    }
+        var dto = request.CreateLeaveTypeDTO;
+        dto.Name = dto.Name.Trim();
 
-    public async Task<Result<Guid>> Handle(CreateLeaveTypeCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new CreateLeaveTypeCommandValidator();
-        //var validationResult = await validator.ValidateAsync(request);
-        //if (!validationResult.IsValid)
-        //{
-        //    return Result<Guid>.Failure(
-        //       Error.Validation("CreateLeaveTypeCommand", validationResult));
-    
-        //}
-        var leave = _mapper.Map<Domain.Entities.Leaves.LeaveType>(request.CreateLeaveTypeDTO);
-        await _repository.CreateAsync(leave, cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
+        if (await repository.NameExistsAsync(dto.Name, ct: cancellationToken))
+            return Result<Guid>.Failure(
+                Error.Conflict("Name", "نوع مرخصی با این نام قبلاً ثبت شده است."));
 
-        return Result<Guid>.Success(leave.Id);
-        //return new BaseCommandResponse
-        //{
-        //    Success = true,
-        //    Message = CreateSuccess,
-        //    Id = leave.Id
-        //};
+        var leaveType = mapper.Map<LeaveTypeEntity>(dto);
+
+        await repository.CreateAsync(leaveType, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
+
+        return Result<Guid>.Success(leaveType.Id);
     }
 }

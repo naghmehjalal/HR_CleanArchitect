@@ -1,35 +1,26 @@
 ﻿using Core.Application.Contracts;
-namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree
+
+namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree;
+
+public class DeleteDegreeCommandHandler(
+    IDegreeRepository repository,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<DeleteDegreeCommand, Result>
 {
-    public class DeleteDegreeCommandHandler : IRequestHandler<DeleteDegreeCommand, Result>
+    public async Task<Result> Handle(
+        DeleteDegreeCommand request, CancellationToken cancellationToken)
     {
+        var degree = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (degree is null)
+            return Result.Failure(Error.NotFoundById("Degree", request.Id));
 
-        private readonly IDegreeRepository _repository;
-        private readonly IUnitOfWork _unitOfWork;
+        if (await repository.HasEducationsAsync(request.Id, cancellationToken))
+            return Result.Failure(
+                Error.Conflict("Degree.InUse", "این مدرک تحصیلی برای کارمندان ثبت شده و قابل حذف نیست."));
 
-        public DeleteDegreeCommandHandler(IDegreeRepository repository, IUnitOfWork unitOfWork)
-        {
-            _repository = repository;
-           _unitOfWork = unitOfWork;
-        }
+        await repository.DeleteAsync(degree, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
-        public async Task<Result> Handle(DeleteDegreeCommand request, CancellationToken cancellationToken)
-        {
-            //var validator = new DeleteDegreeCommandValidator();
-            //var validationResult = await validator.ValidateAsync(
-            //    request,
-            //    cancellationToken);
-
-            //if (!validationResult.IsValid)
-            //    return Result.Failure(Error.Validation("DeleteDegreeCommand", validationResult));
-
-            var existingDegree = await _repository.GetByIdAsync(request.Id, cancellationToken);
-            if (existingDegree is null)
-                return Result.Failure(Error.NotFoundById("DeleteDegreeCommand", request.Id));
-
-            await _repository.DeleteAsync(existingDegree, cancellationToken);
-            await _unitOfWork.SaveAsync(cancellationToken);
-            return Result.Success();
-        }
+        return Result.Success();
     }
 }

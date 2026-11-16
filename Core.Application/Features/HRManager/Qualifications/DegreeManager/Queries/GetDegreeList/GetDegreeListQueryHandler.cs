@@ -1,23 +1,16 @@
 ﻿using Core.Application.DTOs.HR.Qualifications.Degree;
 
-namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Queries.GetDegreeList
+namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Queries.GetDegreeList;
+
+public class GetDegreeListQueryHandler(
+    IDegreeRepository repository,
+    IMapper mapper)
+    : IRequestHandler<GetDegreeListQuery, IReadOnlyList<DegreeListDTO>>
 {
-    public class GetDegreeListQueryHandler : IRequestHandler<GetDegreeListQuery, IReadOnlyList<DegreeListDTO>>
+    public async Task<IReadOnlyList<DegreeListDTO>> Handle(
+        GetDegreeListQuery request, CancellationToken cancellationToken)
     {
-        private readonly IDegreeRepository _repository;
-        private readonly IMapper _mapper;
-
-        public GetDegreeListQueryHandler(IDegreeRepository repository
-            , IMapper mapper)
-        {
-            _repository = repository;
-            _mapper = mapper;
-        }
-
-        public async Task<IReadOnlyList<DegreeListDTO>> Handle(GetDegreeListQuery request, CancellationToken cancellationToken)
-        {
-            var degreeList = await _repository.GetAllAsync(cancellationToken);
-            return _mapper.Map<IReadOnlyList<DegreeListDTO>>(degreeList);
-        }
+        var degrees = await repository.GetAllAsync(cancellationToken);
+        return mapper.Map<IReadOnlyList<DegreeListDTO>>(degrees);
     }
 }

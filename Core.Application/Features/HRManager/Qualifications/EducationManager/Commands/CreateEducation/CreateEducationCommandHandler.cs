@@ -1,38 +1,34 @@
 ﻿using Core.Application.Contracts;
 using Core.Domain.Entities.Qualifications;
 
-namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.CreateEducation
+namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Commands.CreateEducation;
+
+public class CreateEducationCommandHandler(
+    IEducationRepository repository,
+    IEmployeeRepository employeeRepository,
+    IDegreeRepository degreeRepository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<CreateEducationCommand, Result<Guid>>
 {
-    public class CreateEducationCommandHandler : IRequestHandler<CreateEducationCommand, Result<Guid>>
+    public async Task<Result<Guid>> Handle(
+        CreateEducationCommand request, CancellationToken cancellationToken)
     {
-        private readonly IEducationRepository _repository;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
+        var dto = request.CreateEducationDTO;
+        dto.Institute = dto.Institute.Trim();
+        dto.FieldOfStudy = dto.FieldOfStudy.Trim();
 
-        public CreateEducationCommandHandler(IEducationRepository repository
-            , IMapper mapper
-            , IUnitOfWork unitOfWork)
-        {
-            _repository = repository;
-            _mapper = mapper;
-            _unitOfWork = unitOfWork;
-        }
+        if (await employeeRepository.GetByIdAsync(dto.EmployeeId, cancellationToken) is null)
+            return Result<Guid>.Failure(Error.NotFoundById("Employee", dto.EmployeeId));
 
-        public async Task<Result<Guid>> Handle(CreateEducationCommand request, CancellationToken cancellationToken)
-        {
-        //    var validator = new CreateEducationCommandValidator();
-        //    var validationResult = await validator.ValidateAsync(request, cancellationToken);
+        if (await degreeRepository.GetByIdAsync(dto.DegreeId, cancellationToken) is null)
+            return Result<Guid>.Failure(Error.NotFoundById("Degree", dto.DegreeId));
 
-        //    if (!validationResult.IsValid)
-        //    {
-        //        return Result<Guid>.Failure(
-        //Error.Validation("CreatePositionCommand", validationResult));
-            //}
-            var education = _mapper.Map<Education>(request.CreateEducationDTO);
-            await _repository.CreateAsync(education, cancellationToken);
-            await _unitOfWork.SaveAsync(cancellationToken);
+        var education = mapper.Map<Education>(dto);
 
-            return Result<Guid>.Success(education.Id);
-        }
+        await repository.CreateAsync(education, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
+
+        return Result<Guid>.Success(education.Id);
     }
 }

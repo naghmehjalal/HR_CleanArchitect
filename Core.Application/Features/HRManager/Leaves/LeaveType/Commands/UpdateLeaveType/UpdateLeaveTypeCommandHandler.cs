@@ -1,35 +1,32 @@
 ﻿using Core.Application.Contracts;
-namespace Core.Application.Features.HRManager.Leaves.LeaveType.Commands.UpdateLeaveType
+
+namespace Core.Application.Features.HRManager.Leaves.LeaveType.Commands.UpdateLeaveType;
+
+public class UpdateLeaveTypeCommandHandler(
+    ILeaveTypeRepository repository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<UpdateLeaveTypeCommand, Result>
 {
-    public class UpdateLeaveTypeCommandHandler : IRequestHandler<UpdateLeaveTypeCommand, Result>
+    public async Task<Result> Handle(
+        UpdateLeaveTypeCommand request, CancellationToken cancellationToken)
     {
-        private readonly ILeaveTypeRepository _repository;
-        private readonly IMapper _mapper;
-        private readonly IUnitOfWork _unitOfWork;
+        var leaveType = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (leaveType is null)
+            return Result.Failure(Error.NotFoundById("LeaveType", request.Id));
 
-        public UpdateLeaveTypeCommandHandler(ILeaveTypeRepository repository,
-            IMapper mapper, IUnitOfWork unitOfWork)
-        {
-            _repository = repository;
-            _mapper = mapper;
-            _unitOfWork = unitOfWork;
-        }
+        var dto = request.UpdateLeaveTypeDTO;
+        dto.Name = dto.Name.Trim();
 
-        public async Task<Result> Handle(UpdateLeaveTypeCommand request, CancellationToken cancellationToken)
-        {
-            //var validator = new UpdateLeaveTypeCommandValidator();
-            //var validatorResult = await validator.ValidateAsync(request, cancellationToken);
+        if (await repository.NameExistsAsync(dto.Name, request.Id, cancellationToken))
+            return Result.Failure(
+                Error.Conflict("Name", "نوع مرخصی با این نام قبلاً ثبت شده است."));
 
-            //if (!validatorResult.IsValid)
-            //    return Result<Guid>.Failure(Error.Validation("UpdateLeaveTypeCommand", validatorResult));
+        mapper.Map(dto, leaveType);
 
-            var existingLeave = await _repository.GetByIdAsync(request.Id);
-            if (existingLeave == null)
-                return Result<Guid>.Failure(Error.NotFoundById("UpdateLeaveTypeCommand", request.Id));
+        await repository.UpdateAsync(leaveType, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
-            _mapper.Map(request.UpdateLeaveTypeDTO, existingLeave);
-            await _unitOfWork.SaveAsync(cancellationToken);
-            return Result<Guid>.Success();
-        }
+        return Result.Success();
     }
 }

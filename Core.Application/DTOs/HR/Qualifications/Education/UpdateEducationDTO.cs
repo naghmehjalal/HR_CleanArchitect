@@ -1,15 +1,12 @@
-﻿using Core.Application.DTOs.Commons;
+﻿namespace Core.Application.DTOs.HR.Qualifications.Education;
 
-namespace Core.Application.DTOs.HR.Qualifications.Education;
-
-public class UpdateEducationDTO :BaseDTO
+public class UpdateEducationDTO
 {
     public string Institute { get; set; } = null!;
     public string FieldOfStudy { get; set; } = null!;
 
-    public DateTimeOffset StartDate { get; set; }
-    public DateTimeOffset? EndDate { get; set; }
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
 
-    public Guid EmployeeId { get; set; }
     public Guid DegreeId { get; set; }
 }

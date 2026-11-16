@@ -1,9 +1,10 @@
 ﻿using Core.Application.Common.Validation;
+
 namespace Core.Application.Features.HRManager.Leaves.LeaveType.Commands.DeleteLeaveType;
 
-public class DeleteLeaveTypeCommandValidation :AbstractValidator<DeleteLeaveTypeCommand>
+public class DeleteLeaveTypeCommandValidator : AbstractValidator<DeleteLeaveTypeCommand>
 {
-    public DeleteLeaveTypeCommandValidation()
+    public DeleteLeaveTypeCommandValidator()
     {
         RuleFor(x => x.Id).RequiredGuid();
     }

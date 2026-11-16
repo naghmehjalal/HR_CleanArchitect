@@ -1,8 +1,6 @@
-﻿using Core.Application.DTOs.Commons;
+﻿namespace Core.Application.DTOs.HR.Leaves.LeaveType;
 
-namespace Core.Application.DTOs.HR.Leaves.LeaveType;
-
-public class UpdateLeaveTypeDTO:BaseDTO
+public class UpdateLeaveTypeDTO
 {
     public string Name { get; set; } = null!;
     public string? Description { get; set; }

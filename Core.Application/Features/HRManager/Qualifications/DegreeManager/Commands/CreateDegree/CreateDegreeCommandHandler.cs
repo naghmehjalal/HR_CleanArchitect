@@ -3,32 +3,26 @@ using Core.Domain.Entities.Qualifications;
 
 namespace Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.CreateDegree;
 
-public class CreateDegreeCommandHandler : IRequestHandler<CreateDegreeCommand, Result<Guid>>
+public class CreateDegreeCommandHandler(
+    IDegreeRepository repository,
+    IMapper mapper,
+    IUnitOfWork unitOfWork)
+    : IRequestHandler<CreateDegreeCommand, Result<Guid>>
 {
-    private readonly IDegreeRepository _repository;
-    private readonly IMapper _mapper;
-    private readonly IUnitOfWork _unitOfWork;
-
-    public CreateDegreeCommandHandler(IDegreeRepository repository, IMapper mapper, IUnitOfWork unitOfWork)
+    public async Task<Result<Guid>> Handle(
+        CreateDegreeCommand request, CancellationToken cancellationToken)
     {
-        _repository = repository;
-        _mapper = mapper;
-        _unitOfWork = unitOfWork;
-    }
-    public async Task<Result<Guid>> Handle(CreateDegreeCommand request, CancellationToken cancellationToken)
-    {
-        //var validator = new CreateDegreeCommandValidator();
-        //var validationResult = await validator.ValidateAsync(request, cancellationToken);
-       
-        //if (!validationResult.IsValid)
-        //{
-        //    return Result<Guid>.Failure(
-        //   Error.Validation("CreateDegreeCommand", validationResult));
-        //}
+        var dto = request.CreateDegreeDTO;
+        dto.Title = dto.Title.Trim();
 
-        var degree = _mapper.Map<Degree>(request.CreateDegreeDTO);
-        await _repository.CreateAsync(degree, cancellationToken);
-        await _unitOfWork.SaveAsync(cancellationToken);
+        if (await repository.TitleExistsAsync(dto.Title, ct: cancellationToken))
+            return Result<Guid>.Failure(
+                Error.Conflict("Title", "مدرک تحصیلی با این عنوان قبلاً ثبت شده است."));
+
+        var degree = mapper.Map<Degree>(dto);
+
+        await repository.CreateAsync(degree, cancellationToken);
+        await unitOfWork.SaveAsync(cancellationToken);
 
         return Result<Guid>.Success(degree.Id);
     }

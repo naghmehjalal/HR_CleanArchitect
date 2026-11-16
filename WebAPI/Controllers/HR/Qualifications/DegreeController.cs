@@ -1,5 +1,4 @@
-﻿using Core.Application.Common.Results;
-using Core.Application.DTOs.HR.Qualifications.Degree;
+﻿using Core.Application.DTOs.HR.Qualifications.Degree;
 using Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.CreateDegree;
 using Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.DeleteDegree;
 using Core.Application.Features.HRManager.Qualifications.DegreeManager.Commands.UpdateDegree;
@@ -8,75 +7,42 @@ using Core.Application.Features.HRManager.Qualifications.DegreeManager.Queries.G
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
-// For more information on enabling Web API for empty projects, visit https://go.microsoft.com/fwlink/?LinkID=397860
+namespace WebAPI.Controllers.HR.Qualifications;
 
-namespace WebAPI.Controllers.HR.Qualifications
+public class DegreeController(IMediator mediator) : ApiControllerBase(mediator)
 {
-    [Route("api/[controller]")]
-    [ApiController]
-    public class DegreeController : ControllerBase
+    [HttpGet]
+    [ProducesResponseType<IReadOnlyList<DegreeListDTO>>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetAll(CancellationToken ct)
+        => Ok(await Mediator.Send(new GetDegreeListQuery(), ct));
+
+    [HttpGet("{id:guid}")]
+    [ProducesResponseType<DegreeDetailsDTO>(StatusCodes.Status200OK)]
+    public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
+        => HandleResult(await Mediator.Send(new GetDegreeByIdQuery { Id = id }, ct));
+
+    [HttpPost]
+    [ProducesResponseType<Guid>(StatusCodes.Status201Created)]
+    public async Task<IActionResult> Create(
+        [FromBody] CreateDegreeDTO dto, CancellationToken ct)
     {
-        private readonly IMediator _mediator;
-        public DegreeController(IMediator mediator)
-        {
-         this._mediator = mediator;   
-        }
+        var result = await Mediator.Send(
+            new CreateDegreeCommand { CreateDegreeDTO = dto }, ct);
 
-        // GET: api/<DegreeController>
-        [HttpGet]
-        public async Task<ActionResult<IReadOnlyList<DegreeListDTO>>> Get()
-        {
-            var degreeList=await _mediator.Send(new GetDegreeListQuery());
-            if (degreeList == null || !degreeList.Any())
-                return NoContent();
+        if (result.IsFailure)
+            return HandleResult(result);
 
-            return Ok(degreeList);
-        }
-
-        // GET api/<DegreeController>/5
-        [HttpGet("{id:guid}")]
-        public async Task<ActionResult<DegreeDetailsDTO>>  Get(Guid id)
-        {
-           var degree = await _mediator.Send(new GetDegreeByIdQuery{Id = id });
-            if (degree == null)
-                return NotFound();
-
-            return Ok(degree);
-        }
-
-        // POST api/<DegreeController>
-        [HttpPost]
-        public async Task<ActionResult<Result<Guid>>> Post([FromBody] CreateDegreeDTO degree)
-        {
-            var command= new CreateDegreeCommand { CreateDegreeDTO  = degree };
-            var response =await _mediator.Send(command);
-
-            return CreatedAtAction(nameof(Get),new { id = response.Value },response);
-           // return Ok(response);
-
-        }
-
-        // PUT api/<DegreeController>/5
-        [HttpPut("{id:guid}")]
-        public async Task<ActionResult<Result>> Put(Guid id, [FromBody] UpdateDegreeDTO degree)
-        {
-            var command = new UpdateDegreeCommand {Id=id ,UpdateDegreeDTO = degree };
-            var response = await _mediator.Send(command);
-            return Ok(response);
-        }
-
-        // DELETE api/<DegreeController>/5
-        [HttpDelete("{id:guid}")]
-        public async Task<ActionResult<Result>> Delete(Guid id)
-        {
-            var command = new DeleteDegreeCommand { Id = id };
-            var response = await _mediator.Send(command);
-
-            if (!response.IsSuccess)
-                return BadRequest(response);
-
-            return NoContent();
-
-        }
+        return CreatedAtAction(nameof(GetById), new { id = result.Value }, result.Value);
     }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Update(
+        Guid id, [FromBody] UpdateDegreeDTO dto, CancellationToken ct)
+        => HandleResult(await Mediator.Send(
+            new UpdateDegreeCommand { Id = id, UpdateDegreeDTO = dto }, ct));
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+        => HandleResult(await Mediator.Send(
+            new DeleteDegreeCommand { Id = id }, ct));
 }

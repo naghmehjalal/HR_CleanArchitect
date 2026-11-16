@@ -2,15 +2,17 @@
 
 namespace Core.Application.DTOs.HR.Qualifications.Education;
 
-public class EducationDetailsDTO:BaseDTO
+public class EducationDetailsDTO : BaseDTO
 {
     public string Institute { get; set; } = null!;
     public string FieldOfStudy { get; set; } = null!;
 
-    public DateTimeOffset StartDate { get; set; }
-    public DateTimeOffset EndDate { get; set; }
+    public DateOnly StartDate { get; set; }
+    public DateOnly EndDate { get; set; }
 
     public Guid EmployeeId { get; set; }
-    public Guid DegreeId { get; set; }
-}
+    public string EmployeeName { get; set; } = null!;
 
+    public Guid DegreeId { get; set; }
+    public string DegreeTitle { get; set; } = null!;
+}

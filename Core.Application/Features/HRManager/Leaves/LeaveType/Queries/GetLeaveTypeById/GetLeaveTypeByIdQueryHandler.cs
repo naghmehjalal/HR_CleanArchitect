@@ -1,23 +1,21 @@
 ﻿using Core.Application.DTOs.HR.Leaves.LeaveType;
-using Core.Application.Exceptions;
+
 namespace Core.Application.Features.HRManager.Leaves.LeaveType.Queries.GetLeaveTypeById;
 
-public class GetLeaveTypeByIdQueryHandler : IRequestHandler<GetLeaveTypeByIdQuery, LeaveTypeDetailsDTO>
+public class GetLeaveTypeByIdQueryHandler(
+    ILeaveTypeRepository repository,
+    IMapper mapper)
+    : IRequestHandler<GetLeaveTypeByIdQuery, Result<LeaveTypeDetailsDTO>>
 {
-    private readonly ILeaveTypeRepository _repository;
-    private readonly IMapper _mapper;
+    public async Task<Result<LeaveTypeDetailsDTO>> Handle(
+        GetLeaveTypeByIdQuery request, CancellationToken cancellationToken)
+    {
+        var leaveType = await repository.GetByIdAsync(request.Id, cancellationToken);
+        if (leaveType is null)
+            return Result<LeaveTypeDetailsDTO>.Failure(
+                Error.NotFoundById("LeaveType", request.Id));
 
-    public GetLeaveTypeByIdQueryHandler(ILeaveTypeRepository repository,
-        IMapper mapper)
-    {
-        _repository = repository;
-        _mapper = mapper;
-    }
-    public async Task<LeaveTypeDetailsDTO> Handle(GetLeaveTypeByIdQuery request, CancellationToken cancellationToken)
-    {
-       var leave = await _repository.GetByIdAsync(request.Id);
-        if (leave == null)
-            throw new NotFoundException(nameof(LeaveType), request.Id);
-        return _mapper.Map<LeaveTypeDetailsDTO>(leave);
+        return Result<LeaveTypeDetailsDTO>.Success(
+            mapper.Map<LeaveTypeDetailsDTO>(leaveType));
     }
 }

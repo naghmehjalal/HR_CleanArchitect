@@ -1,15 +1,27 @@
-﻿using AutoMapper;
+﻿using Core.Application.Common.Mapping;
 using Core.Application.DTOs.HR.Qualifications.Degree;
 using Core.Domain.Entities.Qualifications;
 
 namespace Core.Application.Profiles;
-public class DegreeProfile :Profile
+
+public class DegreeProfile : Profile
 {
     public DegreeProfile()
     {
-        CreateMap<Degree, CreateDegreeDTO>().ReverseMap();
-        CreateMap<Degree, UpdateDegreeDTO>().ReverseMap();
-        CreateMap<Degree, DegreeListDTO>().ReverseMap();
-        CreateMap<Degree, DegreeDetailsDTO>().ReverseMap();
+        // Command → Entity
+        CreateMap<CreateDegreeDTO, Degree>()
+            .ForMember(x => x.Id, opt => opt.Ignore())
+            .ForMember(x => x.Educations, opt => opt.Ignore())
+            .IgnoreAuditFields();
+
+        CreateMap<UpdateDegreeDTO, Degree>()
+            .ForMember(x => x.Id, opt => opt.Ignore())
+            .ForMember(x => x.Educations, opt => opt.Ignore())
+            .IgnoreAuditFields();
+
+        // Entity → DTO
+        CreateMap<Degree, UpdateDegreeDTO>();
+        CreateMap<Degree, DegreeDetailsDTO>();
+        CreateMap<Degree, DegreeListDTO>();
     }
 }

@@ -1,26 +1,21 @@
 ﻿using Core.Application.DTOs.HR.Qualifications.Education;
-using Core.Application.Exceptions;
-using Core.Domain.Entities.Qualifications;
 
-namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Queries.GetEducationById
+namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Queries.GetEducationById;
+
+public class GetEducationByIdQueryHandler(
+    IEducationRepository repository,
+    IMapper mapper)
+    : IRequestHandler<GetEducationByIdQuery, Result<EducationDetailsDTO>>
 {
-    public class GetEducationByIdQueryHandler : IRequestHandler<GetEducationByIdQuery, EducationDetailsDTO>
+    public async Task<Result<EducationDetailsDTO>> Handle(
+        GetEducationByIdQuery request, CancellationToken cancellationToken)
     {
-        private readonly IEducationRepository _repository;
-        private readonly IMapper _mapper;
-        public GetEducationByIdQueryHandler(IEducationRepository repository
-            , IMapper mapper)
-        {
-            _repository = repository;
-            _mapper = mapper;
-        }
-        public async Task<EducationDetailsDTO> Handle(GetEducationByIdQuery request, CancellationToken cancellationToken)
-        {
-            var eduction = await _repository.GetByIdAsync(request.Id, cancellationToken);
-            if (eduction == null)
-                throw new NotFoundException(nameof(Education), request.Id);
+        var education = await repository.GetByIdWithDetailsAsync(request.Id, cancellationToken);
+        if (education is null)
+            return Result<EducationDetailsDTO>.Failure(
+                Error.NotFoundById("Education", request.Id));
 
-            return _mapper.Map<EducationDetailsDTO>(eduction);
-        }
+        return Result<EducationDetailsDTO>.Success(
+            mapper.Map<EducationDetailsDTO>(education));
     }
 }
