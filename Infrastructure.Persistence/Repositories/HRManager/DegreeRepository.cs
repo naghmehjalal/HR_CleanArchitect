@@ -14,6 +14,6 @@ public class DegreeRepository(PersistenceContext context)
             x.Title == title &&
             (excludeId == null || x.Id != excludeId), ct);
 
-    public Task<bool> HasEducationsAsync(Guid degreeId, CancellationToken ct = default)
-        => Context.Educations.AnyAsync(x => x.DegreeId == degreeId, ct);
+    public Task<bool> HasEmployeeEducationsAsync(Guid degreeId, CancellationToken ct = default)
+        => Context.EmployeeEducations.AnyAsync(x => x.DegreeId == degreeId, ct);
 }

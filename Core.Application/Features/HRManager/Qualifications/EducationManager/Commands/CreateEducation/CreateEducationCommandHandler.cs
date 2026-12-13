@@ -5,8 +5,6 @@ namespace Core.Application.Features.HRManager.Qualifications.EducationManager.Co
 
 public class CreateEducationCommandHandler(
     IEducationRepository repository,
-    IEmployeeRepository employeeRepository,
-    IDegreeRepository degreeRepository,
     IMapper mapper,
     IUnitOfWork unitOfWork)
     : IRequestHandler<CreateEducationCommand, Result<Guid>>
@@ -18,11 +16,12 @@ public class CreateEducationCommandHandler(
         dto.Institute = dto.Institute.Trim();
         dto.FieldOfStudy = dto.FieldOfStudy.Trim();
 
-        if (await employeeRepository.GetByIdAsync(dto.EmployeeId, cancellationToken) is null)
-            return Result<Guid>.Failure(Error.NotFoundById("Employee", dto.EmployeeId));
+        var exists = await repository.ExistsAsync(
+            dto.Institute, dto.FieldOfStudy, cancellationToken);
 
-        if (await degreeRepository.GetByIdAsync(dto.DegreeId, cancellationToken) is null)
-            return Result<Guid>.Failure(Error.NotFoundById("Degree", dto.DegreeId));
+        if (exists)
+            return Result<Guid>.Failure(
+                Error.Conflict("Education", "این مؤسسه و رشته‌ی تحصیلی قبلاً ثبت شده است."));
 
         var education = mapper.Map<Education>(dto);
 

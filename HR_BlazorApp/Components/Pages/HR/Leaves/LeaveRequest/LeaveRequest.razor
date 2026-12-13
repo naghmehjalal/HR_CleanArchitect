@@ -1,0 +1,463 @@
+﻿@page "/LeaveRequest"
+
+@using System.Reflection
+@using HR_BlazorApp.Models.HR.Leaves.LeaveRequest
+@using HR_BlazorApp.Models.HR.Leaves.LeaveType
+@using HR_BlazorApp.Models.HR.Employees.Employee
+@using HR_BlazorApp.Extensions
+@using HR_BlazorApp.Models.Common
+@using HR_BlazorApp.Services.HR.Leaves
+@using HR_BlazorApp.Services.HR.Employees
+
+
+@inject LeaveRequestApiClient LeaveRequestApi
+@inject LeaveTypeApiClient LeaveTypeApi
+@inject EmployeeApiClient EmployeeApi
+
+
+<PageTitle>درخواست مرخصی</PageTitle>
+<h3>درخواست مرخصی</h3>
+
+<hr class="invisible" />
+<button class="btn btn-primary mb-3" @onclick="OpenAddModal">درخواست مرخصی جدید </button>
+<hr class="invisible" />
+
+@if (!string.IsNullOrEmpty(loadError))
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<AppTable TItem="LeaveRequestListModel"
+          Items="_pageItems"
+          IsLoading="_loading"
+          TotalCount="_all.Count"
+          PageNumber="_page"
+          PageSize="PageSize"
+          PageChanged="OnPageChanged">
+    <HeaderTemplate>
+        <th>کارمند</th>
+        <th>نوع مرخصی</th>
+        <th>از تاریخ</th>
+        <th>تا تاریخ</th>
+        <th>وضعیت</th>
+    </HeaderTemplate>
+    <RowTemplate Context="x">
+        <td>@x.EmployeeName</td>
+        <td>@x.LeaveTypeName</td>
+        <td>@x.StartDate.ToString("yyyy/MM/dd")</td>
+        <td>@x.EndDate.ToString("yyyy/MM/dd")</td>
+        <td><span class="badge @x.Status.ToBadgeClass()">@x.Status.ToDisplay()</span></td>
+    </RowTemplate>
+    <ActionsTemplate Context="x">
+        @if (x.Status == LeaveRequestStatus.Pending)
+        {
+            <button class="btn btn-sm btn-primary" @onclick="() => OpenEditModal(x)">ویرایش</button>
+            <button class="btn btn-sm btn-success" @onclick="() => OpenActionConfirm(x, StatusAction.Approve)">تأیید</button>
+            <button class="btn btn-sm btn-warning" @onclick="() => OpenActionConfirm(x, StatusAction.Reject)">رد</button>
+        }
+        @if (CanCancel(x))
+        {
+            <button class="btn btn-sm btn-danger" @onclick="() => OpenActionConfirm(x, StatusAction.Cancel)">لغو</button>
+        }
+    </ActionsTemplate>
+</AppTable>
+
+
+@* ---------- مودال ایجاد / ویرایش ---------- *@
+@if (showModal)
+{
+    <AppModal IsOpen="true" Title="@ModalTitle" OnClose="CloseModal">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(formError))
+            {
+                <div class="alert alert-danger">@formError</div>
+            }
+            <EditForm id="leaveRequestForm" EditContext="editContext" OnValidSubmit="HandleSubmitAsync">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                     <AppSelect 
+                               Label="کارمند"
+                               Items="_employees"
+                               ValueSelector="e => e.Id"
+                               TextSelector="e => e.FullName"
+                               @bind-Value="formModel.EmployeeId"
+                               Disabled="IsEditMode" />
+               </div>
+
+                <div class="mb-3">
+                    <AppSelect Label="نوع مرخصی"
+                               Items="_leaveTypes"
+                               ValueSelector="e => e.Id"
+                               TextSelector="e => e.Name"
+                               @bind-Value="formModel.LeaveTypeId"
+                               Disabled="IsEditMode" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">از تاریخ</label>
+                        <InputDate class="form-control" @bind-Value="formModel.StartDate" />
+                        <ValidationMessage For="() => formModel.StartDate" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">تا تاریخ (شامل همین روز)</label>
+                        <InputDate class="form-control" @bind-Value="formModel.EndDate" />
+                        <ValidationMessage For="() => formModel.EndDate" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">توضیحات</label>
+                    <InputTextArea class="form-control" rows="3" @bind-Value="formModel.Description" />
+                    <ValidationMessage For="() => formModel.Description" />
+                </div>
+            </EditForm>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="submit" form="leaveRequestForm" class="btn btn-primary" disabled="@isSaving">
+                @if (isSaving)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                else
+                {
+                    <i class="bi bi-check-lg"></i>
+                }
+                ذخیره
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseModal" disabled="@isSaving">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+@* ---------- مودال تأیید (تأیید / رد / لغو) ---------- *@
+
+
+@if (actionTarget is not null)
+{
+    <AppModal IsOpen="true" Title="@ActionTitle" OnClose="CloseActionConfirm">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(actionError))
+            {
+                <div class="alert alert-danger">@actionError</div>
+            }
+            <p>
+                @ActionQuestion
+                <br />
+                <strong>@actionTarget.EmployeeName</strong> — @actionTarget.LeaveTypeName
+                (@actionTarget.StartDate.ToString("yyyy/MM/dd") تا @actionTarget.EndDate.ToString("yyyy/MM/dd"))
+            </p>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="button" class="btn @ActionButtonClass" @onclick="ExecuteActionAsync" disabled="@isActing">
+                @if (isActing)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                @ActionButtonText
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseActionConfirm" disabled="@isActing">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+
+
+@code {
+
+    private enum StatusAction { Approve, Reject, Cancel }
+    // ---------- وضعیت صفحه ----------
+    private string? loadError;
+
+    // ---------- داده‌های کمکی فرم ----------
+    private List<EmployeeListModel> _employees = new();
+    private List<LeaveTypeModel> _leaveTypes = new();
+
+    // ---------- مودال ایجاد/ویرایش ----------
+    private bool showModal;
+    private bool isSaving;
+    private string? formError;
+    private LeaveRequestFormModel formModel = new();
+    private EditContext editContext = default!;
+    private ValidationMessageStore messageStore = default!;
+
+    private bool IsEditMode => formModel.Id.HasValue;
+    private string ModalTitle => IsEditMode ? "ویرایش درخواست مرخصی" : "درخواست مرخصی جدید";
+
+    // ---------- مودال تأیید / رد / لغو ----------
+    private LeaveRequestListModel? actionTarget;
+    private StatusAction currentAction;
+    private bool isActing;
+    private string? actionError;
+
+
+    // ---------- Paging ----------
+    private const int PageSize = 10;
+
+    private List<LeaveRequestListModel> _all = new();
+    private bool _loading = true;
+    private int _page = 1;
+    private IEnumerable<LeaveRequestListModel> _pageItems =>
+        _all.Skip((_page - 1) * PageSize).Take(PageSize);
+
+    private void OnPageChanged(int page) => _page = page;
+
+
+    //===========================================================
+    
+    protected override async Task OnInitializedAsync()
+    {
+        ResetForm(new LeaveRequestFormModel());
+        await LoadLookupsAsync();
+        await LoadAsync();
+    }
+
+    // همان قاعده‌ی TryCancel در دامنه
+    private static bool CanCancel(LeaveRequestListModel x)
+        => x.Status == LeaveRequestStatus.Pending
+           || (x.Status == LeaveRequestStatus.Approved
+               && x.StartDate > DateOnly.FromDateTime(DateTime.Today));
+
+    //============================= Load =====================
+    private async Task LoadLookupsAsync()
+    {
+        var employees = await EmployeeApi.GetAllAsync();
+        if (employees.IsSuccess)
+            _employees = employees.Value ?? [];
+        else
+            loadError = employees.Error!.Detail ?? employees.Error.Title;
+
+        var types = await LeaveTypeApi.GetAllAsync();
+        if (types.IsSuccess)
+            _leaveTypes = types.Value ?? [];
+        else
+            loadError = types.Error!.Detail ?? types.Error.Title;
+    }
+
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        loadError = null;
+        try
+        {
+            var result = await LeaveRequestApi.GetAllAsync();
+            if (!result.IsSuccess)
+            {
+                loadError = result.Error!.Detail ?? result.Error.Title;
+                return;
+            }
+            _all = result.Value ?? [];
+
+            // اگر صفحه فعلی دیگر وجود ندارد، عقب برگرد
+            var totalPages = Math.Max(1, (int)Math.Ceiling(_all.Count / (double)PageSize));
+            if (_page > totalPages) _page = totalPages;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    // ================= Modal =================
+    private void OpenAddModal()
+    {
+        ResetForm(new LeaveRequestFormModel());
+        showModal = true;
+    }
+    private async Task OpenEditModal(LeaveRequestListModel item)
+    {
+        // توضیحات در مدل لیست نیست، پس جزئیات را می‌گیریم
+        var result = await LeaveRequestApi.GetByIdAsync(item.Id);
+        if (!result.IsSuccess)
+        {
+            loadError = result.Error!.Detail ?? result.Error.Title;
+            return;
+        }
+
+        var d = result.Value!;
+        ResetForm(new LeaveRequestFormModel
+        {
+            Id = d.Id,
+            EmployeeId = d.EmployeeId,
+            LeaveTypeId = d.LeaveTypeId,
+            StartDate = d.StartDate,
+            EndDate = d.EndDate,
+            Description = d.Description
+        });
+        showModal = true;
+    }
+    private void CloseModal()
+    {
+        if (isSaving) return;
+        showModal = false;
+        formError = null;
+    }
+    // ================= فرم =================
+    private void ResetForm(LeaveRequestFormModel model)
+    {
+        formModel = model;
+        formError = null;
+
+        editContext = new EditContext(formModel);
+        messageStore = new ValidationMessageStore(editContext);
+
+        // با هر اعتبارسنجی یا تغییر فیلد، خطاهای قبلی سرور پاک شود
+        editContext.OnValidationRequested += (_, _) => messageStore.Clear();
+        editContext.OnFieldChanged += (_, e) => messageStore.Clear(e.FieldIdentifier);
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        if (isSaving) return;
+        isSaving = true;
+        formError = null;
+        try
+        {
+            ApiResult result;
+            if (IsEditMode)
+            {
+                result = await LeaveRequestApi.UpdateAsync(new UpdateLeaveRequestModel
+                {
+                    Id = formModel.Id!.Value,
+                    LeaveTypeId = formModel.LeaveTypeId!.Value,
+                    StartDate = formModel.StartDate!.Value,
+                    EndDate = formModel.EndDate!.Value,
+                    Description = formModel.Description
+                });
+            }
+            else
+            {
+                result = await LeaveRequestApi.CreateAsync(new CreateLeaveRequestModel
+                {
+                    EmployeeId = formModel.EmployeeId!.Value,
+                    LeaveTypeId = formModel.LeaveTypeId!.Value,
+                    StartDate = formModel.StartDate!.Value,
+                    EndDate = formModel.EndDate!.Value,
+                    Description = formModel.Description
+                });
+            }
+
+            if (!result.IsSuccess)
+            {
+                HandleSaveError(result.Error!);
+                return;   // مودال باز می‌ماند
+            }
+
+            showModal = false;
+            await LoadAsync();
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void HandleSaveError(ApiError error)
+    {
+        if (error.Errors is { Count: > 0 })
+        {
+            ShowServerErrors(error);
+            return;
+        }
+        formError = error.Detail ?? error.Title;
+    }
+
+    private void ShowServerErrors(ApiError error)
+    {
+        var unmatched = new List<string>();
+        foreach (var (key, messages) in error.Errors!)
+        {
+            var property = typeof(LeaveRequestFormModel).GetProperty(
+                key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+
+            if (property is null)
+            {
+                unmatched.AddRange(messages);
+                continue;
+            }
+            messageStore.Add(new FieldIdentifier(formModel, property.Name), messages);
+        }
+        editContext.NotifyValidationStateChanged();
+        if (unmatched.Count > 0)
+            formError = string.Join(" ", unmatched);
+    }
+
+    // ================= تأیید / رد / لغو =================
+    private void OpenActionConfirm(LeaveRequestListModel item, StatusAction action)
+    {
+        actionTarget = item;
+        currentAction = action;
+        actionError = null;
+    }
+
+    private void CloseActionConfirm()
+    {
+        if (isActing) return;
+        actionTarget = null;
+        actionError = null;
+    }
+
+    private async Task ExecuteActionAsync()
+    {
+        if (actionTarget is null || isActing) return;
+        isActing = true;
+        actionError = null;
+        try
+        {
+            var id = actionTarget.Id;
+            var result = currentAction switch
+            {
+                StatusAction.Approve => await LeaveRequestApi.ApproveAsync(id),
+                StatusAction.Reject => await LeaveRequestApi.RejectAsync(id),
+                _ => await LeaveRequestApi.CancelAsync(id)
+            };
+
+            if (!result.IsSuccess)
+            {
+                actionError = result.Error!.Detail ?? result.Error.Title;
+                return;   // مودال باز می‌ماند
+            }
+
+            actionTarget = null;
+            await LoadAsync();
+        }
+        finally
+        {
+            isActing = false;
+        }
+    }
+    private string ActionTitle => currentAction switch
+    {
+        StatusAction.Approve => "تأیید درخواست مرخصی",
+        StatusAction.Reject => "رد درخواست مرخصی",
+        _ => "لغو درخواست مرخصی"
+    };
+
+    private string ActionQuestion => currentAction switch
+    {
+        StatusAction.Approve => "آیا از تأیید این درخواست مطمئن هستید؟",
+        StatusAction.Reject => "آیا از رد این درخواست مطمئن هستید؟",
+        _ => "آیا از لغو این درخواست مطمئن هستید؟"
+    };
+
+    private string ActionButtonText => currentAction switch
+    {
+        StatusAction.Approve => "تأیید",
+        StatusAction.Reject => "رد",
+        _ => "لغو درخواست"
+    };
+
+    private string ActionButtonClass => currentAction switch
+    {
+        StatusAction.Approve => "btn-success",
+        StatusAction.Reject => "btn-warning",
+        _ => "btn-danger"
+    };
+}

@@ -7,12 +7,6 @@ public class Education : AuditableEntity
 {
     public string Institute { get; set; } = null!;
     public string FieldOfStudy { get; set; } = null!;
-    public DateOnly StartDate { get; set; }
-    public DateOnly EndDate { get; set; }
 
-    public Guid EmployeeId { get; set; }
-    public Employee Employee { get; set; } = null!;
-
-    public Guid DegreeId { get; set; }
-    public Degree Degree { get; set; } = null!;
+    public ICollection<EmployeeEducation> EmployeeEducations { get; set; } = new List<EmployeeEducation>();
 }

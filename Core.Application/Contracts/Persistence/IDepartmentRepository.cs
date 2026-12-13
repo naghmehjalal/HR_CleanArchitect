@@ -8,4 +8,6 @@ public interface IDepartmentRepository : IGenericRepository<Department>
         string name, Guid? excludeId = null, CancellationToken ct = default);
 
     Task<bool> HasPositionsAsync(Guid departmentId, CancellationToken ct = default);
+
+    Task<IReadOnlyList<Department>> SearchAsync(string term, int take, CancellationToken ct = default);
 }

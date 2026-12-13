@@ -1,0 +1,342 @@
+﻿@page "/position"
+
+@using System.Reflection
+@using HR_BlazorApp.Models.HR.Organization.Department
+@using HR_BlazorApp.Models.HR.Organization.Position;
+@using HR_BlazorApp.Services.HR.Organization;
+
+@inject NavigationManager Nav
+@inject PositionApiClient PositionApi
+@inject DepartmentApiClient DepartmentApi
+
+<PageTitle> واحد سازمانی</PageTitle>
+<h3>واحد سازمانی</h3>
+
+<button class="btn btn-primary mb-3" @onclick="OpenAddModal"> واحد سازمانی جدید</button>
+
+<AppTable TItem="PositionListModel"
+          Items="_pageItems"
+          IsLoading="_loading"
+          TotalCount="_all.Count"
+          PageNumber="_page"
+          PageSize="PageSize"
+          PageChanged="OnPageChanged">
+    <HeaderTemplate>
+        <th> عنوان </th>
+        <th> توضیحات </th>
+        <th> دپارتمان </th>
+    </HeaderTemplate>
+    <RowTemplate Context="x">
+        <td>@x.Title</td>
+        <td title="@x.Description">
+            @TruncateWords(x.Description, 5)
+        </td>
+        <td>@x.DepartmentName</td>
+    </RowTemplate>
+    <ActionsTemplate Context="x">
+        <button class="btn btn-sm btn-primary" @onclick="() => OpenEditModal(x)">ویرایش</button>
+        <button class="btn btn-sm btn-danger" @onclick="() => OpenDeleteConfirm(x)">حذف</button>
+    </ActionsTemplate>
+</AppTable>
+
+@if (showModal)
+{
+    <AppModal IsOpen="true" Title="@ModalTitle" OnClose="CloseModal">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(formError))
+            {
+                <div class="alert alert-danger">@formError</div>
+            }
+            <EditForm id="positionForm" EditContext="editContext" OnValidSubmit="HandleSubmitAsync">
+                <DataAnnotationsValidator />
+                <div class="row g-3">
+                    @* Position Title *@
+                    <div class="col-md-12">
+                        <label class="form-label">عنوان سمت شغلی</label>
+                        <InputText class="form-control"
+                                   @bind-Value="formModel.Title"
+                                   placeholder="مثلاً مدیر منابع انسانی" />
+                        <ValidationMessage For="@(() => formModel.Title)" />
+                    </div>
+
+                    @* Department *@
+                    <div class="col-md-12">
+                        <label class="form-label">دپارتمان</label>
+                        <AutoComplete TItem="DepartmentListModel"
+                                      Value="_selectedDepartment"
+                                      ValueChanged="OnDepartmentChanged"
+                                      SearchFunc="SearchDepartmentsAsync"
+                                      ItemText="d => d.Name"
+                                      Placeholder="نام دپارتمان را تایپ کنید..." />
+                        <ValidationMessage For="@(() => formModel.DepartmentId)" />
+                    </div>
+
+                    @* Description *@
+                    <div class="col-md-12">
+                        <label class="form-label">توضیحات</label>
+                        <InputTextArea class="form-control"
+                                       @bind-Value="formModel.Description"
+                                       rows="3"
+                                       placeholder="توضیحات مربوط به سمت شغلی..." />
+                        <ValidationMessage For="@(() => formModel.Description)" />
+                    </div>
+                </div>
+            </EditForm>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="submit" form="positionForm" class="btn btn-primary" disabled="@isSaving">
+                @if (isSaving)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                else
+                {
+                    <i class="bi bi-check-lg"></i>
+                }
+                ذخیره
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseModal" disabled="@isSaving">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+@code
+{
+    // ---------- وضعیت صفحه ----------
+    private string? loadError;
+
+    // ---------- مودال ایجاد/ویرایش ----------
+    private bool showModal;
+    private bool isSaving;
+    private string? formError;
+    private PositionFormModel formModel = new();
+    private EditContext editContext = default!;
+    private ValidationMessageStore messageStore = default!;
+
+    private bool IsEditMode => formModel.Id.HasValue;
+    private string ModalTitle => IsEditMode ? "ویرایش سمت سازمانی" : "سمت سازمانی جدید";
+
+    // ---------- Paging ----------
+    private const int PageSize = 10;
+
+    private List<PositionListModel> _all = new();
+    private bool _loading = true;
+    private int _page = 1;
+    private IEnumerable<PositionListModel> _pageItems =>
+        _all.Skip((_page - 1) * PageSize).Take(PageSize);
+
+    // ---------- دپارتمان انتخاب‌شده ----------
+    private DepartmentListModel? _selectedDepartment;
+
+    //====================================================
+
+    protected override async Task OnInitializedAsync()
+    {
+        _loading = false;
+        ResetForm(new PositionFormModel());
+        await LoadAsync();
+    }
+
+    //========================  paging  ===========================
+    private void OnPageChanged(int page) => _page = page;
+
+    //========================  Load ===========================
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        loadError = null;
+        try
+        {
+            var result = await PositionApi.GetAllAsync();
+            if (!result.IsSuccess)
+            {
+                loadError = result.Error!.Detail ?? result.Error.Title;
+                return;
+            }
+            _all = result.Value ?? [];
+
+            // اگر صفحه فعلی دیگر وجود ندارد (مثلاً بعد از حذف)، عقب برگرد
+            var totalPages = Math.Max(1, (int)Math.Ceiling(_all.Count / (double)PageSize));
+            if (_page > totalPages) _page = totalPages;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    //=================== Modal =================
+    private void OpenAddModal()
+    {
+        ResetForm(new PositionFormModel());
+        _selectedDepartment = null;
+        showModal = true;
+    }
+
+    private void OpenEditModal(PositionListModel position)
+    {
+        var departmentId = position.DepartmentId ?? Guid.Empty;
+
+        ResetForm(new PositionFormModel
+        {
+            Id = position.Id,
+            Title = position.Title,
+            Description = position.Description,
+            DepartmentId = departmentId
+        });
+
+        _selectedDepartment = departmentId == Guid.Empty
+            ? null
+            : new DepartmentListModel
+            {
+                Id = departmentId,
+                Name = position.DepartmentName
+            };
+
+        showModal = true;
+    }
+
+    private void CloseModal()
+    {
+        if (isSaving) return;
+        showModal = false;
+        formError = null;
+    }
+
+    //=============== Delete Modal ================
+    private PositionListModel? positionToDelete;
+    private bool isDeleting;
+    private string? deleteError;
+
+    // ================= فرم =================
+    private void ResetForm(PositionFormModel model)
+    {
+        formModel = model;
+        formError = null;
+
+        editContext = new EditContext(formModel);
+        messageStore = new ValidationMessageStore(editContext);
+
+        // با هر اعتبارسنجی یا تغییر فیلد، خطاهای قبلی سرور پاک شود
+        editContext.OnValidationRequested += (_, _) => messageStore.Clear();
+        editContext.OnFieldChanged += (_, e) => messageStore.Clear(e.FieldIdentifier);
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        if (isSaving) return;
+        isSaving = true;
+        formError = null;
+        try
+        {
+            ApiResult result;
+            if (IsEditMode)
+            {
+                result = await PositionApi.UpdateAsync(new UpdatePositionModel
+                {
+                    Id = formModel.Id!.Value,
+                    Title = formModel.Title,
+                    Description = formModel.Description,
+                    DepartmentId = formModel.DepartmentId
+                });
+            }
+            else
+            {
+                result = await PositionApi.CreateAsync(new CreatePositionModel
+                {
+                    Title = formModel.Title,
+                    Description = formModel.Description,
+                    DepartmentId = formModel.DepartmentId
+                });
+            }
+
+            if (!result.IsSuccess)
+            {
+                HandleSaveError(result.Error!);
+                return;   // مودال باز می‌ماند
+            }
+
+            showModal = false;
+            await LoadAsync();
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void HandleSaveError(ApiError error)
+    {
+        if (error.Errors is { Count: > 0 })
+        {
+            ShowServerErrors(error);
+            return;
+        }
+        formError = error.Detail ?? error.Title;
+    }
+
+    private void ShowServerErrors(ApiError error)
+    {
+        var unmatched = new List<string>();
+        foreach (var (key, messages) in error.Errors!)
+        {
+            var property = typeof(PositionFormModel).GetProperty(
+                key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+
+            if (property is null)
+            {
+                unmatched.AddRange(messages);
+                continue;
+            }
+            messageStore.Add(new FieldIdentifier(formModel, property.Name), messages);
+        }
+        editContext.NotifyValidationStateChanged();
+        if (unmatched.Count > 0)
+            formError = string.Join(" ", unmatched);
+    }
+
+    // ================= حذف =================
+    private void OpenDeleteConfirm(PositionListModel position)
+    {
+        positionToDelete = position;
+        deleteError = null;
+    }
+
+    //====================== Description ==========================
+    private string TruncateWords(string? text, int maxWords)
+    {
+        if (string.IsNullOrWhiteSpace(text))
+            return string.Empty;
+
+        var words = text.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+
+        if (words.Length <= maxWords)
+            return text;
+
+        return string.Join(" ", words.Take(maxWords)) + "...";
+    }
+
+    // ================= جستجوی دپارتمان =================
+    private async Task<IEnumerable<DepartmentListModel>> SearchDepartmentsAsync(
+        string term, CancellationToken ct)
+    {
+        var result = await DepartmentApi.SearchAsync(term, ct);
+
+        return result.IsSuccess && result.Value is not null
+            ? result.Value
+            : Array.Empty<DepartmentListModel>();
+    }
+
+    private void OnDepartmentChanged(DepartmentListModel? department)
+    {
+        _selectedDepartment = department;
+        formModel.DepartmentId = department?.Id;   // اگر DepartmentId غیر nullable است: department?.Id ?? 0
+
+        // برای اعتبارسنجی و پاک شدن خطای سمت سرور همین فیلد
+        editContext.NotifyFieldChanged(
+            editContext.Field(nameof(PositionFormModel.DepartmentId)));
+    }
+}

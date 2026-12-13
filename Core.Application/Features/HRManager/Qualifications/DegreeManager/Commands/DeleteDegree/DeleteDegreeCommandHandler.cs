@@ -14,7 +14,7 @@ public class DeleteDegreeCommandHandler(
         if (degree is null)
             return Result.Failure(Error.NotFoundById("Degree", request.Id));
 
-        if (await repository.HasEducationsAsync(request.Id, cancellationToken))
+        if (await repository.HasEmployeeEducationsAsync(request.Id, cancellationToken))
             return Result.Failure(
                 Error.Conflict("Degree.InUse", "این مدرک تحصیلی برای کارمندان ثبت شده و قابل حذف نیست."));
 

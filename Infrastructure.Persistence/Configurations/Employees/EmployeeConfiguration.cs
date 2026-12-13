@@ -27,7 +27,7 @@ public class EmployeeConfiguration : AuditableEntityConfiguration<Employee>
                .HasForeignKey(e => e.EmployeeId)
                .OnDelete(DeleteBehavior.Restrict);
 
-        builder.HasMany(x => x.Educations)
+        builder.HasMany(x => x.EmployeeEducations)
                 .WithOne(e => e.Employee)
                 .HasForeignKey(e => e.EmployeeId)
                 .OnDelete(DeleteBehavior.Restrict);

@@ -1,0 +1,326 @@
+﻿@page "/LeaveType"
+
+@using System.Reflection
+@using HR_BlazorApp.Models.HR.Leaves.LeaveType
+@using HR_BlazorApp.Services.Common
+@using HR_BlazorApp.Services.HR.Leaves
+
+@inject LeaveTypeApiClient LeaveTypeApi
+
+<PageTitle>نوع مرخصی</PageTitle>
+<h3>نوع مرخصی</h3>
+
+<hr class="invisible" />
+<button class="btn btn-primary mb-3" @onclick="OpenAddModal">نوع مرخصی جدید</button>
+<hr class="invisible" />
+@if (!string.IsNullOrEmpty(loadError))
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<AppTable TItem="LeaveTypeModel"
+          Items="_pageItems"
+          IsLoading="_loading"
+          TotalCount="_all.Count"
+          PageNumber="_page"
+          PageSize="PageSize"
+          PageChanged="OnPageChanged">
+    <HeaderTemplate>
+        <th>عنوان</th>
+        <th>توضیحات</th>
+    </HeaderTemplate>
+    <RowTemplate Context="x">
+        <td>@x.Name</td>
+        <td>@x.Description</td>
+    </RowTemplate>
+    <ActionsTemplate Context="x">
+        <button class="btn btn-sm btn-primary" @onclick="() => OpenEditModal(x)">ویرایش</button>
+        <button class="btn btn-sm btn-danger" @onclick="() => OpenDeleteConfirm(x)">حذف</button>
+    </ActionsTemplate>
+</AppTable>
+
+@* ---------- مودال ایجاد / ویرایش ---------- *@
+@if (showModal)
+{
+    <AppModal IsOpen="true" Title="@ModalTitle" OnClose="CloseModal">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(formError))
+            {
+                <div class="alert alert-danger">@formError</div>
+            }
+            <EditForm id="leaveTypeForm" EditContext="editContext" OnValidSubmit="HandleSubmitAsync">
+                <DataAnnotationsValidator />
+                <div class="mb-3">
+                    <label class="form-label">عنوان</label>
+                    <InputText class="form-control" @bind-Value="formModel.Name" />
+                    <ValidationMessage For="() => formModel.Name" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">توضیحات</label>
+                    <InputTextArea class="form-control" rows="3" @bind-Value="formModel.Description" />
+                    <ValidationMessage For="() => formModel.Description" />
+                </div>
+            </EditForm>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="submit" form="leaveTypeForm" class="btn btn-primary" disabled="@isSaving">
+                @if (isSaving)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                else
+                {
+                    <i class="bi bi-check-lg"></i>
+                }
+                ذخیره
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseModal" disabled="@isSaving">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+@* ---------- مودال تأیید حذف ---------- *@
+@if (leaveTypeToDelete is not null)
+{
+    <AppModal IsOpen="true" Title="حذف نوع مرخصی" OnClose="CloseDeleteConfirm">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(deleteError))
+            {
+                <div class="alert alert-danger">@deleteError</div>
+            }
+            <p>آیا از حذف «@leaveTypeToDelete.Name» مطمئن هستید؟</p>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@isDeleting">
+                @if (isDeleting)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                else
+                {
+                    <i class="bi bi-trash"></i>
+                }
+                حذف
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseDeleteConfirm" disabled="@isDeleting">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+@code {
+
+    // ---------- وضعیت صفحه ----------
+    private string? loadError;
+
+    // ---------- مودال ایجاد/ویرایش ----------
+    private bool showModal;
+    private bool isSaving;
+    private string? formError;
+    private LeaveTypeFormModel formModel = new();
+    private EditContext editContext = default!;
+    private ValidationMessageStore messageStore = default!;
+
+    private bool IsEditMode => formModel.Id.HasValue;
+    private string ModalTitle => IsEditMode ? "ویرایش نوع مرخصی" : "نوع مرخصی جدید";
+
+    // ---------- مودال حذف ----------
+    private LeaveTypeModel? leaveTypeToDelete;
+    private bool isDeleting;
+    private string? deleteError;
+
+    // ---------- Paging ----------
+    private const int PageSize = 10;
+
+    private List<LeaveTypeModel> _all = new();
+    private bool _loading = true;
+    private int _page = 1;
+    private IEnumerable<LeaveTypeModel> _pageItems =>
+        _all.Skip((_page - 1) * PageSize).Take(PageSize);
+
+    //-------------------------------------------------------
+    protected override async Task OnInitializedAsync()
+    {
+        ResetForm(new LeaveTypeFormModel());
+        await LoadAsync();
+    }
+
+    private void OnPageChanged(int page) => _page = page;
+
+    // ================= Load =================
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        loadError = null;
+        try
+        {
+            var result = await LeaveTypeApi.GetAllAsync();
+            if (!result.IsSuccess)
+            {
+                loadError = result.Error!.Detail ?? result.Error.Title;
+                return;
+            }
+            _all = result.Value ?? [];
+
+            // اگر صفحه فعلی دیگر وجود ندارد (مثلاً بعد از حذف)، عقب برگرد
+            var totalPages = Math.Max(1, (int)Math.Ceiling(_all.Count / (double)PageSize));
+            if (_page > totalPages) _page = totalPages;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+
+    // ================= فرم =================
+    private void ResetForm(LeaveTypeFormModel model)
+    {
+        formModel = model;
+        formError = null;
+
+        editContext = new EditContext(formModel);
+        messageStore = new ValidationMessageStore(editContext);
+
+        // با هر اعتبارسنجی یا تغییر فیلد، خطاهای قبلی سرور پاک شود
+        editContext.OnValidationRequested += (_, _) => messageStore.Clear();
+        editContext.OnFieldChanged += (_, e) => messageStore.Clear(e.FieldIdentifier);
+    }
+
+    private async Task HandleSubmitAsync()
+    {
+        if (isSaving) return;
+        isSaving = true;
+        formError = null;
+        try
+        {
+            ApiResult result;
+            if (IsEditMode)
+            {
+                result = await LeaveTypeApi.UpdateAsync(new UpdateLeaveTypeModel
+                {
+                    Id = formModel.Id!.Value,
+                    Name = formModel.Name,
+                    Description = formModel.Description
+                });
+            }
+            else
+            {
+                result = await LeaveTypeApi.CreateAsync(new CreateLeaveTypeModel
+                {
+                    Name = formModel.Name,
+                    Description = formModel.Description
+                });
+            }
+
+            if (!result.IsSuccess)
+            {
+                HandleSaveError(result.Error!);
+                return;   // مودال باز می‌ماند
+            }
+
+            showModal = false;
+            await LoadAsync();
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void HandleSaveError(ApiError error)
+    {
+        if (error.Errors is { Count: > 0 })
+        {
+            ShowServerErrors(error);
+            return;
+        }
+        formError = error.Detail ?? error.Title;
+    }
+
+    private void ShowServerErrors(ApiError error)
+    {
+        var unmatched = new List<string>();
+        foreach (var (key, messages) in error.Errors!)
+        {
+            var property = typeof(LeaveTypeFormModel).GetProperty(
+                key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+
+            if (property is null)
+            {
+                unmatched.AddRange(messages);
+                continue;
+            }
+            messageStore.Add(new FieldIdentifier(formModel, property.Name), messages);
+        }
+        editContext.NotifyValidationStateChanged();
+        if (unmatched.Count > 0)
+            formError = string.Join(" ", unmatched);
+    }
+
+    // ================= Modal =================
+    private void OpenAddModal()
+    {
+        ResetForm(new LeaveTypeFormModel());
+        showModal = true;
+    }
+
+    private void OpenEditModal(LeaveTypeModel leaveType)
+    {
+        ResetForm(new LeaveTypeFormModel
+        {
+            Id = leaveType.Id,
+            Name = leaveType.Name,
+            Description = leaveType.Description
+        });
+        showModal = true;
+    }
+
+    private void CloseModal()
+    {
+        if (isSaving) return;
+        showModal = false;
+        formError = null;
+    }
+
+    // ================= حذف =================
+    private void OpenDeleteConfirm(LeaveTypeModel leaveType)
+    {
+        leaveTypeToDelete = leaveType;
+        deleteError = null;
+    }
+
+    private void CloseDeleteConfirm()
+    {
+        if (isDeleting) return;
+        leaveTypeToDelete = null;
+        deleteError = null;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (leaveTypeToDelete is null || isDeleting) return;
+        isDeleting = true;
+        deleteError = null;
+        try
+        {
+            var result = await LeaveTypeApi.DeleteAsync(leaveTypeToDelete.Id);
+            if (!result.IsSuccess)
+            {
+                deleteError = result.Error!.Detail ?? result.Error.Title;
+                return;   // مودال باز می‌ماند
+            }
+
+            leaveTypeToDelete = null;
+            await LoadAsync();
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+}

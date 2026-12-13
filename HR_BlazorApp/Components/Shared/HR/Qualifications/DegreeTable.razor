@@ -1,0 +1,51 @@
+﻿@using HR_BlazorApp.Models.HR.Qualifications.Degree;
+
+
+<div class="table-container" dir="rtl">
+
+    <table class="app-table">
+        <thead>
+            <tr>
+                <th>ردیف</th>
+                <th>عنوان</th>
+                <th>عملیات</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var (item, index) in Degrees.Select((item, index) => (item, index)))
+            {
+                <tr @key="item.Id">
+                    <td>@(index + 1)</td>
+                    <td>@item.Title</td>
+
+                    <td class="actions">
+                        <button class="action-btn edit"
+                                title="ویرایش"
+                                @onclick="() => OnEdit.InvokeAsync(item)">
+                            <i class="bi bi-pencil-square"></i>
+                        </button>
+
+                        <button class="action-btn delete"
+                                title="حذف"
+                                @onclick="() => OnDelete.InvokeAsync(item)">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>
+
+@code {
+    [Parameter]
+    public List<DegreeListModel> Degrees { get; set; } = new();
+
+    [Parameter]
+    public EventCallback<DegreeListModel> OnEdit { get; set; }
+
+    [Parameter]
+    public EventCallback<DegreeListModel> OnDelete { get; set; }
+}

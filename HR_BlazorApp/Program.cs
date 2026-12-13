@@ -1,19 +1,13 @@
 using HR_BlazorApp.Components;
+using HR_BlazorApp.Extensions;
 
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 
-var apiBaseUrl = builder.Configuration["ApiSettings:BaseUrl"]
-    ?? throw new InvalidOperationException("ApiSettings:BaseUrl is not configured.");
-
-// تا وقتی Clientهای هر Entity ساخته نشده، یک HttpClient عمومی ثبت می‌کنیم.
-// بعداً با AddHttpClient<IDepartmentClient, DepartmentClient>(...) جایگزین می‌شود.
-builder.Services.AddHttpClient("HRApi", client =>
-{
-    client.BaseAddress = new Uri(apiBaseUrl);
-});
+//ثبت API Client
+builder.Services.AddHRApiClients(builder.Configuration);
 
 var app = builder.Build();
 

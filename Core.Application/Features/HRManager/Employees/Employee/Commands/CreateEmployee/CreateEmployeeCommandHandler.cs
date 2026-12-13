@@ -20,6 +20,6 @@ public class CreateEmployeeCommandHandler(
         var employee = mapper.Map<EmployeeEntity>(dto);
         await repository.CreateAsync(employee, ct);
         await unitOfWork.SaveAsync(ct);
-        return employee.Id;
+        return Result<Guid>.Success(employee.Id);
     }
 }

@@ -15,13 +15,13 @@ public class GetEmployeePositionByIdQueryHandler(
             request.Id, cancellationToken);
 
         if (employeePosition is null)
-            return Error.NotFoundById("EmployeePosition", request.Id);
+            Result<EmployeePositionDetailsDTO>.Failure(Error.NotFoundById("EmployeePosition", request.Id));
 
         var today = DateOnly.FromDateTime(timeProvider.GetUtcNow().DateTime);
 
         var dto = mapper.Map<EmployeePositionDetailsDTO>(employeePosition);
         dto.Status = employeePosition.CalculateStatus(today);
 
-        return dto;
+        return Result<EmployeePositionDetailsDTO>.Success(dto);
     }
 }

@@ -1,0 +1,126 @@
+﻿
+:root {
+    --table-primary: #176B45;
+    --table-primary-hover-bg: #f5faf7;
+    --table-edit: #218653;
+    --table-delete: #dc3545;
+    --table-border: #eee;
+    --table-text: #333;
+}
+
+/* ظرف اصلی جدول */
+.table-container {
+    width: 100%;
+    margin: 40px auto;
+    overflow-x: auto;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+    /* جدول‌های کم‌عرض */
+    .table-container.narrow {
+        max-width: 750px;
+    }
+
+/* جدول */
+.app-table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: separate;
+    border-spacing: 0;
+    text-align: center;
+}
+
+    /* عنوان ستون‌ها */
+    .app-table th {
+        background-color: var(--table-primary);
+        color: white;
+        padding: 14px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    /* سلول‌ها */
+    .app-table td {
+        padding: 12px;
+        border-bottom: 1px solid var(--table-border);
+        color: var(--table-text);
+    }
+
+    /* حذف خط انتهای جدول */
+    .app-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    /* افکت هاور */
+    .app-table tbody tr:hover {
+        background-color: var(--table-primary-hover-bg);
+    }
+
+    /* ستون متن‌های طولانی */
+    .app-table .text-cell {
+        text-align: start;
+    }
+
+    /* محدود کردن توضیحات */
+    .app-table .description-truncate {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    /* گوشه‌های بالای جدول */
+    .app-table thead tr:first-child th:first-child {
+        border-top-right-radius: 8px;
+    }
+
+    .app-table thead tr:first-child th:last-child {
+        border-top-left-radius: 8px;
+    }
+
+/* دکمه‌های عملیات */
+.actions {
+    white-space: nowrap;
+}
+
+.action-btn {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 18px;
+    margin: 0 5px;
+    padding: 5px;
+    transition: transform 0.2s;
+}
+
+    .action-btn.edit {
+        color: var(--table-edit);
+    }
+
+    .action-btn.delete {
+        color: var(--table-delete);
+    }
+
+    .action-btn:hover {
+        transform: scale(1.15);
+    }
+
+    .action-btn:focus-visible {
+        outline: 2px solid var(--table-primary);
+        outline-offset: 2px;
+        border-radius: 4px;
+    }
+
+/* موبایل */
+@media (max-width: 600px) {
+    .table-container {
+        margin: 20px auto;
+    }
+
+    .app-table th,
+    .app-table td {
+        padding: 9px;
+        font-size: 13px;
+    }
+}

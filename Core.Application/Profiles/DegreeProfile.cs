@@ -11,12 +11,12 @@ public class DegreeProfile : Profile
         // Command → Entity
         CreateMap<CreateDegreeDTO, Degree>()
             .ForMember(x => x.Id, opt => opt.Ignore())
-            .ForMember(x => x.Educations, opt => opt.Ignore())
+            .ForMember(x => x.EmployeeEducations, opt => opt.Ignore())
             .IgnoreAuditFields();
 
         CreateMap<UpdateDegreeDTO, Degree>()
             .ForMember(x => x.Id, opt => opt.Ignore())
-            .ForMember(x => x.Educations, opt => opt.Ignore())
+            .ForMember(x => x.EmployeeEducations, opt => opt.Ignore())
             .IgnoreAuditFields();
 
         // Entity → DTO

@@ -1,0 +1,88 @@
+﻿@typeparam TItem
+@if (IsLoading)
+{
+    <tr><td colspan="100" class="text-center">در حال بارگذاری...</td></tr>
+}
+else if (Items is null || !Items.Any())
+{
+    <tr><td colspan="100" class="text-center">موردی یافت نشد.</td></tr>
+}
+else
+{
+    <table class="app-table table-striped table-hover">
+        <thead>
+            <tr>
+                @HeaderTemplate
+                @if (ActionsTemplate is not null)
+                {
+                    <th>عملیات</th>
+                }
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Items)
+            {
+                <tr>
+                    @RowTemplate(item)
+                    @if (ActionsTemplate is not null)
+                    {
+                        <td>@ActionsTemplate(item)</td>
+                    }
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+@if (TotalPages > 1)
+{
+    <nav>
+        <ul class="pagination justify-content-center">
+            <li class="page-item @(PageNumber == 1 ? "disabled" : "")">
+                <button class="page-link" @onclick="() => GoTo(PageNumber - 1)">قبلی</button>
+            </li>
+
+            @for (var p = StartPage; p <= EndPage; p++)
+            {
+                var pageIndex = p;
+
+                <li class="page-item @(pageIndex == PageNumber ? "active" : "")">
+                    <button class="page-link"
+                            @onclick="() => GoTo(pageIndex)">
+                        @pageIndex
+                    </button>
+                </li>
+            }
+            <li class="page-item @(PageNumber == TotalPages ? "disabled" : "")">
+                <button class="page-link" @onclick="() => GoTo(PageNumber + 1)">بعدی</button>
+            </li>
+        </ul>
+        <div class="text-center text-muted">
+            صفحه @PageNumber از @TotalPages (@TotalCount مورد)
+        </div>
+    </nav>
+}
+
+@code {
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
+
+    [Parameter] public RenderFragment? HeaderTemplate { get; set; }
+    [Parameter, EditorRequired] public RenderFragment<TItem> RowTemplate { get; set; } = null!;
+    [Parameter] public RenderFragment<TItem>? ActionsTemplate { get; set; }
+
+    [Parameter] public int TotalCount { get; set; }
+    [Parameter] public int PageNumber { get; set; } = 1;
+    [Parameter] public int PageSize { get; set; } = 10;
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+
+    private int TotalPages => PageSize <= 0 ? 1 : (int)Math.Ceiling(TotalCount / (double)PageSize);
+
+    private int StartPage => Math.Max(1, Math.Min(PageNumber - 2, TotalPages - 4));
+    private int EndPage => Math.Min(TotalPages, StartPage + 4);
+
+    private async Task GoTo(int page)
+    {
+        if (page < 1 || page > TotalPages || page == PageNumber) return;
+        await PageChanged.InvokeAsync(page);
+    }
+}

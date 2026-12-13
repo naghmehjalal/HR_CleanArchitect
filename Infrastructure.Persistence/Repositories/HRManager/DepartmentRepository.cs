@@ -14,4 +14,16 @@ public class DepartmentRepository(PersistenceContext context)
 
     public Task<bool> HasPositionsAsync(Guid departmentId, CancellationToken ct = default)
         => Context.Positions.AnyAsync(p => p.DepartmentId == departmentId, ct);
+
+    public async Task<IReadOnlyList<Department>> SearchAsync(string term, int take, CancellationToken ct)
+    {
+        term = term.Trim();
+
+        return await Context.Departments
+            .AsNoTracking()
+            .Where(d => d.Name.Contains(term))
+            .OrderBy(d => d.Name)
+            .Take(take)
+            .ToListAsync(ct);
+    }
 }

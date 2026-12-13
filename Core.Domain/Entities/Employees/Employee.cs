@@ -15,6 +15,6 @@ public class Employee : ConcurrencyEntity
     public string? Address { get; set; }
 
     public ICollection<EmployeePosition> EmployeePositions { get; set; } = new List<EmployeePosition>();
-    public ICollection<Education> Educations { get; set; } = new List<Education>();
     public ICollection<LeaveRequest> LeaveRequests { get; set; } = new List<LeaveRequest>();
+    public ICollection<EmployeeEducation> EmployeeEducations { get; set; } = new List<EmployeeEducation>();
 }

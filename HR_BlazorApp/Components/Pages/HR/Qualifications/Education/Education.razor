@@ -1,0 +1,335 @@
+﻿@page "/Education"
+
+@using System.Reflection
+@using HR_BlazorApp.Models.HR.Qualifications.Education;
+@using HR_BlazorApp.Services.HR.Qualifications;
+
+@inject NavigationManager Nav
+@inject EducationApiClient EducationApi
+
+<PageTitle> مؤسسات و رشته‌های تحصیلی</PageTitle>
+<h3>مؤسسات و رشته‌های تحصیلی</h3>
+
+@if (!string.IsNullOrEmpty(loadError))
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+
+<button class="btn btn-primary mb-3" @onclick="OpenAddModal">موسسه و رشته جدید</button>
+
+<AppTable TItem="EducationListModel"
+           Items="_pageItems"
+           IsLoading="_loading"
+           TotalCount="_all.Count"
+           PageNumber="_page"
+           PageSize="PageSize"
+           PageChanged="OnPageChanged">
+    <HeaderTemplate>
+        <th>مؤسسه</th>
+        <th>رشته</th>
+    </HeaderTemplate>
+    <RowTemplate Context="x">
+        <td>@x.Institute</td>
+        <td>@x.FieldOfStudy</td>
+    </RowTemplate>
+    <ActionsTemplate Context="x">
+        <button class="btn btn-sm btn-primary" @onclick="() => OpenEditModal(x)">ویرایش</button>
+        <button class="btn btn-sm btn-danger" @onclick="() => OpenDeleteConfirm(x)">حذف</button>
+    </ActionsTemplate>
+</AppTable>
+
+
+@if (showModal)
+{
+    <AppModal IsOpen="true" Title="@ModalTitle" OnClose="CloseModal">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(formError))
+            {
+                <div class="alert alert-danger">@formError</div>
+            }
+
+            <EditForm id="educationForm" EditContext="editContext" OnValidSubmit="HandleSubmitAsync">
+                <DataAnnotationsValidator />
+
+                <div class="mb-3">
+                    <label class="form-label">عنوان موسسه</label>
+                    <InputText class="form-control" @bind-Value="formModel.Institute" />
+                    <ValidationMessage For="() => formModel.Institute" />
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">عنوان رشته</label>
+                    <InputText class="form-control" @bind-Value="formModel.FieldOfStudy" />
+                    <ValidationMessage For="() => formModel.FieldOfStudy" />
+                </div>
+            </EditForm>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="submit" form="educationForm" class="btn btn-primary" disabled="@isSaving">
+                @if (isSaving)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                else
+                {
+                    <i class="bi bi-check-lg"></i>
+                }
+                ذخیره
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseModal" disabled="@isSaving">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+@if (educationToDelete is not null)
+{
+    <AppModal IsOpen="true" Title="تأیید حذف" OnClose="CancelDelete">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(deleteError))
+            {
+                <div class="alert alert-danger">@deleteError</div>
+            }
+            <p>
+                آیا از حذف موسسه - رشته
+                <strong>@educationToDelete.Institute "_" @educationToDelete.FieldOfStudy</strong>
+                مطمئن هستید؟
+            </p>
+        </ChildContent>
+        <FooterContent>
+            <button type="button" class="btn btn-danger"
+                    @onclick="ConfirmDeleteAsync" disabled="@isDeleting">
+                @if (isDeleting)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                حذف
+            </button>
+            <button type="button" class="btn btn-secondary"
+                    @onclick="CancelDelete" disabled="@isDeleting">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+@code {
+    // ---------- وضعیت صفحه ----------
+    private string? loadError;
+    // ---------- مودال ایجاد/ویرایش ----------
+    private bool showModal;
+    private bool isSaving;
+    private string? formError;
+    private EducationFormModel formModel = new();
+    private EditContext editContext = default!;
+    private ValidationMessageStore messageStore = default!;
+
+    private bool IsEditMode => formModel.Id.HasValue;
+    private string ModalTitle => IsEditMode ? "ویرایش موسسه - رشته" : "موسسه - رشته جدید";
+
+    // ---------- مودال حذف ----------
+    private EducationListModel? educationToDelete;
+    private bool isDeleting;
+    private string? deleteError;
+
+
+    //-------------------Paging
+    private const int PageSize = 10;
+
+    private List<EducationListModel> _all = new();
+    private bool _loading = true;
+    private int _page = 1;
+
+    private IEnumerable<EducationListModel> _pageItems =>
+        _all.Skip((_page - 1) * PageSize).Take(PageSize);
+
+    protected override async Task OnInitializedAsync()
+    {
+        _loading = false;
+        ResetForm(new EducationFormModel());
+        await LoadAsync();
+    }
+
+    private void OnPageChanged(int page) => _page = page;
+    // ================= Load =================
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        loadError = null;
+        try
+        {
+            var result = await EducationApi.GetAllAsync();
+            if (!result.IsSuccess)
+            {
+                loadError = result.Error!.Detail ?? result.Error.Title;
+                return;
+            }
+
+            _all = result.Value ?? [];
+
+            // اگر صفحه فعلی دیگر وجود ندارد (مثلاً بعد از حذف)، عقب برگرد
+            var totalPages = Math.Max(1, (int)Math.Ceiling(_all.Count / (double)PageSize));
+            if (_page > totalPages) _page = totalPages;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+    // ================= فرم =================
+    private void ResetForm(EducationFormModel model)
+    {
+        formModel = model;
+        formError = null;
+
+        editContext = new EditContext(formModel);
+        messageStore = new ValidationMessageStore(editContext);
+
+        // با هر اعتبارسنجی یا تغییر فیلد، خطاهای قبلی سرور پاک شود
+        editContext.OnValidationRequested += (_, _) => messageStore.Clear();
+        editContext.OnFieldChanged += (_, e) => messageStore.Clear(e.FieldIdentifier);
+    }
+   
+    //==================Modal====================
+    private void OpenAddModal()
+    {
+        ResetForm(new EducationFormModel());
+        showModal = true;
+    }
+
+    private void OpenEditModal(EducationListModel education)
+    {
+        ResetForm(new EducationFormModel 
+            { Id = education.Id, 
+                Institute = education.Institute, 
+                FieldOfStudy = education.FieldOfStudy 
+            });
+        showModal = true;
+    }
+
+    private void CloseModal()
+    {
+        if (isSaving) return;
+        showModal = false;
+        formError = null;
+    }
+    //========================================================
+    private async Task HandleSubmitAsync()
+    {
+        if (isSaving) return;
+
+        isSaving = true;
+        formError = null;
+        try
+        {
+            ApiResult result;
+            if (IsEditMode)
+            {
+                result = await EducationApi.UpdateAsync(new UpdateEducationModel
+                {
+                    Id = formModel.Id!.Value,
+                    Institute = formModel.Institute,
+                    FieldOfStudy = formModel.FieldOfStudy
+                });
+            }
+            else
+            {
+                result = await EducationApi.CreateAsync(new CreateEducationModel
+                {
+                    Institute = formModel.Institute,
+                    FieldOfStudy = formModel.FieldOfStudy
+                });
+            }
+
+            if (!result.IsSuccess)
+            {
+                HandleSaveError(result.Error!);
+                return;   // مودال باز می‌ماند
+            }
+
+            showModal = false;
+            await LoadAsync();
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void HandleSaveError(ApiError error)
+    {
+        if (error.Errors is { Count: > 0 })
+        {
+            ShowServerErrors(error);
+            return;
+        }
+
+        formError = error.Detail ?? error.Title;
+    }
+
+    // خطای هر فیلد را زیر همان input نشان می‌دهد؛
+    // کلیدهایی که با property مدل نمی‌خوانند، در خطای عمومی بالای فرم می‌آیند.
+    private void ShowServerErrors(ApiError error)
+    {
+        var unmatched = new List<string>();
+
+        foreach (var (key, messages) in error.Errors!)
+        {
+            var property = typeof(EducationFormModel).GetProperty(
+                key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+
+            if (property is null)
+            {
+                unmatched.AddRange(messages);
+                continue;
+            }
+
+            messageStore.Add(new FieldIdentifier(formModel, property.Name), messages);
+        }
+
+        editContext.NotifyValidationStateChanged();
+
+        if (unmatched.Count > 0)
+            formError = string.Join(" ", unmatched);
+    }
+
+    // ================= حذف =================
+    private void OpenDeleteConfirm(EducationListModel education)
+    {
+        educationToDelete = education;
+        deleteError = null;
+    }
+
+    private void CancelDelete()
+    {
+        if (isDeleting) return;
+        educationToDelete = null;
+        deleteError = null;
+    }
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (educationToDelete is null || isDeleting) return;
+
+        isDeleting = true;
+        deleteError = null;
+        try
+        {
+            var result = await EducationApi.DeleteAsync(educationToDelete.Id);
+            if (!result.IsSuccess)
+            {
+                // مثلاً 409: رکورد وابسته دارد (Detail پیام middleware است)
+                deleteError = result.Error!.Detail ?? result.Error.Title;
+                return;   // مودال باز می‌ماند تا کاربر خطا را ببیند
+            }
+
+            educationToDelete = null;
+            await LoadAsync();
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+}

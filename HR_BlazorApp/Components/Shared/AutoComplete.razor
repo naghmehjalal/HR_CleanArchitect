@@ -1,0 +1,202 @@
+﻿@typeparam TItem
+@implements IDisposable
+
+<div class="ac">
+    <input type="text"
+           class="form-control"
+           value="@_text"
+           placeholder="@Placeholder"
+           disabled="@Disabled"
+           autocomplete="off"
+           role="combobox"
+           aria-expanded="@_open"
+           aria-autocomplete="list"
+           @oninput="OnInputAsync"
+           @onkeydown="OnKeyDownAsync"
+           @onfocus="OnFocusAsync"
+           @onblur="OnBlur" />
+
+    @if (_loading)
+    {
+        <span class="ac-spinner" aria-hidden="true"></span>
+    }
+
+    @if (_open)
+    {
+        <ul class="ac-list" role="listbox">
+            @if (_items.Count == 0 && !_loading)
+            {
+                <li class="ac-empty">@NoResultsText</li>
+            }
+
+            @for (var i = 0; i < _items.Count; i++)
+            {
+                var index = i;
+                var item = _items[i];
+
+                <li class="ac-item @(index == _active ? "active" : "")"
+                    role="option"
+                    aria-selected="@(index == _active)"
+                    @onmousedown="() => SelectAsync(item)"
+                    @onmousedown:preventDefault="true">
+                    @if (ItemTemplate is not null)
+                    {
+                        @ItemTemplate(item)
+                    }
+                    else
+                    {
+                        @ItemText(item)
+                    }
+                </li>
+            }
+        </ul>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public Func<string, CancellationToken, Task<IEnumerable<TItem>>> SearchFunc { get; set; } = default!;
+    [Parameter, EditorRequired] public Func<TItem, string> ItemText { get; set; } = default!;
+
+    [Parameter] public TItem? Value { get; set; }
+    [Parameter] public EventCallback<TItem?> ValueChanged { get; set; }
+
+    [Parameter] public RenderFragment<TItem>? ItemTemplate { get; set; }
+    [Parameter] public string? Placeholder { get; set; } = "جستجو...";
+    [Parameter] public string NoResultsText { get; set; } = "موردی یافت نشد";
+    [Parameter] public int MinChars { get; set; } = 2;
+    [Parameter] public int DebounceMs { get; set; } = 300;
+    [Parameter] public bool Disabled { get; set; }
+
+    private List<TItem> _items = new();
+    private string _text = string.Empty;
+    private bool _open, _loading;
+    private int _active = -1;
+    private TItem? _lastValue;
+    private CancellationTokenSource? _cts;
+
+    protected override void OnParametersSet()
+    {
+        // فقط وقتی مقدار از بیرون تغییر کرده، متن را همگام کن
+        if (!EqualityComparer<TItem>.Default.Equals(Value, _lastValue))
+        {
+            _lastValue = Value;
+            _text = Value is null ? string.Empty : ItemText(Value);
+        }
+    }
+
+    private async Task OnInputAsync(ChangeEventArgs e)
+    {
+        _text = e.Value?.ToString() ?? string.Empty;
+
+        // کاربر شروع به تایپ کرد => انتخاب قبلی نامعتبر است
+        if (Value is not null)
+        {
+            Value = default;
+            _lastValue = default;
+            await ValueChanged.InvokeAsync(default);
+        }
+
+        await SearchDebouncedAsync();
+    }
+
+    private async Task OnFocusAsync()
+    {
+        if (Value is null && _text.Trim().Length >= MinChars)
+            await SearchDebouncedAsync(immediate: true);
+    }
+
+    private async Task SearchDebouncedAsync(bool immediate = false)
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+        _cts = new CancellationTokenSource();
+        var token = _cts.Token;
+
+        if (_text.Trim().Length < MinChars)
+        {
+            _items.Clear();
+            _open = false;
+            _loading = false;
+            return;
+        }
+
+        try
+        {
+            if (!immediate)
+                await Task.Delay(DebounceMs, token);
+
+            _loading = true;
+            _open = true;
+            StateHasChanged();
+
+            var result = await SearchFunc(_text.Trim(), token);
+            token.ThrowIfCancellationRequested();
+
+            _items = result.ToList();
+            _active = _items.Count > 0 ? 0 : -1;
+        }
+        catch (OperationCanceledException)
+        {
+            // جستجوی جدیدتری شروع شده است
+            return;
+        }
+        finally
+        {
+            if (!token.IsCancellationRequested)
+                _loading = false;
+        }
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        if (!_open) return;
+
+        switch (e.Key)
+        {
+            case "ArrowDown":
+                if (_items.Count > 0) _active = (_active + 1) % _items.Count;
+                break;
+            case "ArrowUp":
+                if (_items.Count > 0) _active = (_active - 1 + _items.Count) % _items.Count;
+                break;
+            case "Enter":
+                if (_active >= 0 && _active < _items.Count)
+                    await SelectAsync(_items[_active]);
+                break;
+            case "Escape":
+                Close();
+                break;
+        }
+    }
+
+    private async Task SelectAsync(TItem item)
+    {
+        Value = item;
+        _lastValue = item;
+        _text = ItemText(item);
+        Close();
+        await ValueChanged.InvokeAsync(item);
+    }
+
+    private void OnBlur()
+    {
+        Close();
+
+        // اگر چیزی انتخاب نشده، متن نیمه‌کاره را پاک کن تا فقط مقدار معتبر بماند
+        if (Value is null)
+            _text = string.Empty;
+    }
+
+    private void Close()
+    {
+        _cts?.Cancel();
+        _open = false;
+        _loading = false;
+    }
+
+    public void Dispose()
+    {
+        _cts?.Cancel();
+        _cts?.Dispose();
+    }
+}

@@ -14,6 +14,10 @@ public class DeleteEducationCommandHandler(
         if (education is null)
             return Result.Failure(Error.NotFoundById("Education", request.Id));
 
+        if (await repository.HasEmployeesAsync(request.Id, cancellationToken))
+            return Result.Failure(
+                Error.Conflict("Education", "این مدرک تحصیلی به کارمندان مرتبط است و قابل حذف نیست."));
+
         await repository.DeleteAsync(education, cancellationToken);
         await unitOfWork.SaveAsync(cancellationToken);
 

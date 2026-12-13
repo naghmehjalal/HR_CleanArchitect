@@ -58,3 +58,112 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+
+/*-------------------------------*/
+
+
+/* ==============================
+   Global Button Styles
+   ============================== */
+
+.btn {
+    border-radius: 7px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+}
+
+/* Primary - Save, Add, Confirm */
+.btn-primary {
+    background-color: #176B45;
+    border: 1px solid #176B45;
+    color: #fff;
+}
+
+    .btn-primary:hover {
+        background-color: #125638;
+        border-color: #125638;
+        color: #fff;
+    }
+
+    .btn-primary:focus,
+    .btn-primary:active {
+        background-color: #104b32;
+        border-color: #104b32;
+        color: #fff;
+        box-shadow: 0 0 0 3px rgba(23, 107, 69, 0.2);
+    }
+
+/* Secondary - Cancel */
+.btn-secondary {
+    background-color: #f1f4f2;
+    border: 1px solid #dce4df;
+    color: #47574d;
+}
+
+    .btn-secondary:hover {
+        background-color: #e5ebe7;
+        border-color: #cbd7cf;
+        color: #34483b;
+    }
+
+/* Danger - Delete */
+.btn-danger {
+    background-color: #dc3545;
+    border: 1px solid #dc3545;
+    color: #fff;
+}
+
+    .btn-danger:hover {
+        background-color: #bb2d3b;
+        border-color: #bb2d3b;
+        color: #fff;
+    }
+
+/* Outline Primary */
+.btn-outline-primary {
+    background-color: transparent;
+    border: 1px solid #176B45;
+    color: #176B45;
+}
+
+    .btn-outline-primary:hover {
+        background-color: #176B45;
+        color: #fff;
+    }
+
+/* Outline Danger */
+.btn-outline-danger {
+    background-color: transparent;
+    border: 1px solid #dc3545;
+    color: #dc3545;
+}
+
+    .btn-outline-danger:hover {
+        background-color: #dc3545;
+        color: #fff;
+    }
+
+/* Disabled */
+.btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    box-shadow: none;
+}
+
+/* Small Buttons */
+.btn-sm {
+    padding: 5px 12px;
+    font-size: 12px;
+}
+
+/* Large Buttons */
+.btn-lg {
+    padding: 11px 24px;
+    font-size: 15px;
+}

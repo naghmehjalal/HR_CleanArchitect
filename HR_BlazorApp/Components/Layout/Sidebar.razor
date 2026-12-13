@@ -6,7 +6,6 @@
 
     <div class="sidebar-brand">
         <span class="brand-icon">HR</span>
-
         <div>
             <h5>مدیریت منابع انسانی</h5>
             <small>پنل مدیریت</small>
@@ -14,7 +13,6 @@
     </div>
 
     <nav class="sidebar-nav">
-
         @* Dashboard *@
         <NavLink href="/"
                  Match="NavLinkMatch.All"
@@ -39,15 +37,13 @@
         @if (employeesExpanded)
         {
             <div class="submenu">
-                <NavLink href="/employees" class="submenu-link">
+                <NavLink href="/employee" class="submenu-link">
                     لیست کارکنان
                 </NavLink>
-
-                <NavLink href="/employees/create" class="submenu-link">
-                    افزودن کارمند
+                <NavLink href="/EmployeeEducation" class="submenu-link">
+                    سوابق تحصیلی
                 </NavLink>
-
-                <NavLink href="/employee-positions" class="submenu-link">
+                <NavLink href="/EmployeePosition" class="submenu-link">
                     سوابق سمت
                 </NavLink>
             </div>
@@ -60,7 +56,7 @@
                 @onclick="ToggleDepartments">
 
             <span class="menu-icon">▤</span>
-            <span class="menu-text">واحدهای سازمانی</span>
+            <span class="menu-text">ساختار سازمانی</span>
             <span class="arrow">
                 @(departmentsExpanded ? "⌄" : "‹")
             </span>
@@ -69,12 +65,12 @@
         @if (departmentsExpanded)
         {
             <div class="submenu">
-                <NavLink href="/departments" class="submenu-link">
-                    لیست واحدها
+                <NavLink href="/Department" class="submenu-link">
+                    واحد سازمانی
                 </NavLink>
 
-                <NavLink href="/departments/create" class="submenu-link">
-                    افزودن واحد
+                <NavLink href="/Position" class="submenu-link">
+                    سمت سازمانی
                 </NavLink>
             </div>
         }
@@ -95,21 +91,41 @@
         @if (leaveExpanded)
         {
             <div class="submenu">
-                <NavLink href="/leave-requests" class="submenu-link">
+                <NavLink href="/LeaveRequest" class="submenu-link">
                     درخواست‌های مرخصی
                 </NavLink>
 
-                <NavLink href="/leave-types" class="submenu-link">
+                <NavLink href="/leaveType" class="submenu-link">
                     انواع مرخصی
                 </NavLink>
             </div>
         }
 
         @* Settings *@
-        <NavLink href="/settings" class="menu-link">
+        <button type="button"
+                class="menu-link menu-toggle"
+                aria-expanded="@settingsExpanded"
+                @onclick="ToggleSettings">
+
             <span class="menu-icon">⚙</span>
             <span class="menu-text">تنظیمات</span>
-        </NavLink>
+            <span class="arrow">
+                @(settingsExpanded ? "⌄" : "‹")
+            </span>
+        </button>
+
+        @if (settingsExpanded)
+        {
+            <div class="submenu">
+                <NavLink href="/Degree" class="submenu-link">
+                    مقطع تحصیلی
+                </NavLink>
+
+                <NavLink href="/Education" class="submenu-link">
+                    مؤسسات و رشته‌های تحصیلی
+                </NavLink>
+            </div>
+        }
 
     </nav>
 
@@ -123,8 +139,9 @@
     private bool employeesExpanded;
     private bool departmentsExpanded;
     private bool leaveExpanded;
+    private bool settingsExpanded;
 
-     private void ToggleEmployees()
+    private void ToggleEmployees()
     {
         employeesExpanded = !employeesExpanded;
     }
@@ -137,5 +154,9 @@
     private void ToggleLeave()
     {
         leaveExpanded = !leaveExpanded;
+    }
+    private void ToggleSettings()
+    {
+        settingsExpanded = !settingsExpanded;
     }
 }

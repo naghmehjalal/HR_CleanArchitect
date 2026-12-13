@@ -4,6 +4,7 @@ using Core.Application.Features.HRManager.Organization.Department.Commands.Delet
 using Core.Application.Features.HRManager.Organization.Department.Commands.UpdateDepartment;
 using Core.Application.Features.HRManager.Organization.Department.Queries.GetDepartmentById;
 using Core.Application.Features.HRManager.Organization.Department.Queries.GetDepartmentList;
+using Core.Application.Features.HRManager.Organization.Department.Queries.SearchDepartment;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.Extensions;
@@ -22,6 +23,12 @@ public class DepartmentController(IMediator mediator) : ApiControllerBase(mediat
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetById(Guid id, CancellationToken ct)
         => HandleResult(await Mediator.Send(new GetDepartmentByIdQuery { Id = id }, ct));
+
+    [HttpGet("search")]
+    [ProducesResponseType(typeof(IReadOnlyList<DepartmentListDTO>), StatusCodes.Status200OK)]
+    public async Task<IActionResult> Search([FromQuery] string? term, CancellationToken ct)
+      => Ok(await Mediator.Send(new SearchDepartmentsQuery { Term = term }, ct));
+
 
     [HttpPost]
     [ProducesResponseType(typeof(Guid), StatusCodes.Status201Created)]
@@ -50,4 +57,6 @@ public class DepartmentController(IMediator mediator) : ApiControllerBase(mediat
     [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
         => HandleResult(await Mediator.Send(new DeleteDepartmentCommand { Id = id }, ct));
+
+    
 }

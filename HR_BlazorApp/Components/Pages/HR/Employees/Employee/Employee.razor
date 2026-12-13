@@ -1,0 +1,389 @@
+﻿@page "/employee"
+
+@using System.Reflection
+@using HR_BlazorApp.Components.Shared.HR
+@using HR_BlazorApp.Models.HR.Employees.Employee
+@using HR_BlazorApp.Services.HR.Employees
+@using HR_BlazorApp.Models.Common
+@using HR_BlazorApp.Extensions
+
+@inject EmployeeApiClient EmployeeApi
+
+<PageTitle>اطلاعات کارمندان</PageTitle>
+<h3>اطلاعات کارمندان</h3>
+
+<hr class="invisible" />
+<button class="btn btn-primary" @onclick="OpenAddModal">افزودن کارمند</button>
+<hr class="invisible" />
+
+@if (!string.IsNullOrEmpty(loadError))
+{
+    <div class="alert alert-danger">@loadError</div>
+}
+<AppTable TItem="EmployeeListModel"
+          Items="_pageItems"
+          IsLoading="_loading"
+          TotalCount="_all.Count"
+          PageNumber="_page"
+          PageSize="PageSize"
+          PageChanged="OnPageChanged">
+    <HeaderTemplate>
+        <th>نام و نام خانوادگی</th>
+        <th>جنسیت</th>
+        <th>شماره تلفن</th>
+        <th>ایمیل</th>
+    </HeaderTemplate>
+    <RowTemplate Context="x">
+        <td>@x.FullName</td>
+        <td>@x.Gender.ToDisplay()</td>
+        <td>@x.PhoneNumber</td>
+        <td>@x.Email</td>
+    </RowTemplate>
+    <ActionsTemplate Context="x">
+        <button class="btn btn-sm btn-primary" @onclick="() => OpenEditModal(x)">ویرایش</button>
+        <button class="btn btn-sm btn-danger" @onclick="() => OpenDeleteConfirm(x)">حذف</button>
+    </ActionsTemplate>
+</AppTable>
+
+@* ---------- مودال ایجاد / ویرایش ---------- *@
+
+@if (showModal)
+{
+    
+    <AppModal IsOpen="true" Title="@ModalTitle" OnClose="CloseModal">
+
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(formError))
+            {
+                <div class="alert alert-danger">@formError</div>
+            }
+            <EditForm id="employeeForm" EditContext="editContext" OnValidSubmit="HandleSubmitAsync">
+                <DataAnnotationsValidator />
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">نام</label>
+                        <InputText class="form-control" @bind-Value="formModel.FirstName" />
+                        <ValidationMessage For="() => formModel.FirstName" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">نام خانوادگی</label>
+                        <InputText class="form-control" @bind-Value="formModel.LastName" />
+                        <ValidationMessage For="() => formModel.LastName" />
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <AppSelect TItem="Gender" TValue="Gender?"
+                               Label="جنسیت"
+                               Items="Enum.GetValues<Gender>()"
+                               ValueSelector="g => g"
+                               TextSelector="g => g.ToDisplay()"
+                               @bind-Value="formModel.Gender" />
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">شماره تلفن</label>
+                        <InputText class="form-control" @bind-Value="formModel.PhoneNumber" />
+                        <ValidationMessage For="() => formModel.PhoneNumber" />
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">ایمیل</label>
+                        <InputText class="form-control" @bind-Value="formModel.Email" />
+                        <ValidationMessage For="() => formModel.Email" />
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">آدرس</label>
+                    <InputTextArea class="form-control" rows="3" @bind-Value="formModel.Address" />
+                    <ValidationMessage For="() => formModel.Address" />
+                </div>
+            </EditForm>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="submit" form="employeeForm" class="btn btn-primary" disabled="@isSaving">
+                @if (isSaving)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                else
+                {
+                    <i class="bi bi-check-lg"></i>
+                }
+                ذخیره
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseModal" disabled="@isSaving">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+
+@* ---------- مودال تأیید حذف ---------- *@
+
+
+@if (employeeToDelete is not null)
+{
+    <AppModal IsOpen="true" Title="حذف کارمند" OnClose="CloseDeleteConfirm">
+        <ChildContent>
+            @if (!string.IsNullOrEmpty(deleteError))
+            {
+                <div class="alert alert-danger">@deleteError</div>
+            }
+            <p>آیا از حذف «@employeeToDelete.FullName» مطمئن هستید؟</p>
+        </ChildContent>
+
+        <FooterContent>
+            <button type="button" class="btn btn-danger" @onclick="DeleteAsync" disabled="@isDeleting">
+                @if (isDeleting)
+                {
+                    <span class="spinner-border spinner-border-sm"></span>
+                }
+                else
+                {
+                    <i class="bi bi-trash"></i>
+                }
+                حذف
+            </button>
+            <button type="button" class="btn btn-secondary" @onclick="CloseDeleteConfirm" disabled="@isDeleting">
+                انصراف
+            </button>
+        </FooterContent>
+    </AppModal>
+}
+
+
+@code {
+
+    // ---------- وضعیت صفحه ----------
+    private string? loadError;
+    // ---------- مودال ایجاد/ویرایش ----------
+    private bool showModal = false;
+    private bool isSaving;
+    private string? formError;
+    private EmployeeFormModel formModel = new();
+    private EditContext editContext = default!;
+    private ValidationMessageStore messageStore = default!;
+
+    private bool IsEditMode => formModel.Id.HasValue;
+    private string ModalTitle => IsEditMode ? "ویرایش کارمند" : "کارمند جدید";
+
+    // ---------- مودال حذف ----------
+    private EmployeeListModel? employeeToDelete;
+    private bool isDeleting;
+    private string? deleteError;
+
+    // ---------- Paging ----------
+    private const int PageSize = 10;
+
+    private List<EmployeeListModel> _all = new();
+    private bool _loading = true;
+    private int _page = 1;
+    private IEnumerable<EmployeeListModel> _pageItems =>
+        _all.Skip((_page - 1) * PageSize).Take(PageSize);
+
+    //-------------------------------------------------------
+    protected override async Task OnInitializedAsync()
+    {
+        ResetForm(new EmployeeFormModel());
+        await LoadAsync();
+    }
+
+    private void OnPageChanged(int page) => _page = page;
+    // ================= Load =================
+    private async Task LoadAsync()
+    {
+        _loading = true;
+        loadError = null;
+        try
+        {
+            var result = await EmployeeApi.GetAllAsync();
+            if (!result.IsSuccess)
+            {
+                loadError = result.Error!.Detail ?? result.Error.Title;
+                return;
+            }
+            _all = result.Value ?? [];
+
+            // اگر صفحه فعلی دیگر وجود ندارد (مثلاً بعد از حذف)، عقب برگرد
+            var totalPages = Math.Max(1, (int)Math.Ceiling(_all.Count / (double)PageSize));
+            if (_page > totalPages) _page = totalPages;
+        }
+        finally
+        {
+            _loading = false;
+        }
+    }
+    // ================= فرم =================
+    private void ResetForm(EmployeeFormModel model)
+    {
+        formModel = model;
+        formError = null;
+
+        editContext = new EditContext(formModel);
+        messageStore = new ValidationMessageStore(editContext);
+
+        // با هر اعتبارسنجی یا تغییر فیلد، خطاهای قبلی سرور پاک شود
+        editContext.OnValidationRequested += (_, _) => messageStore.Clear();
+        editContext.OnFieldChanged += (_, e) => messageStore.Clear(e.FieldIdentifier);
+    }
+
+    private async Task HandleSubmitAsync()
+
+    {
+        if (isSaving) return;
+        isSaving = true;
+        formError = null;
+        try
+        {
+            ApiResult result;
+            if (IsEditMode)
+            {
+                result = await EmployeeApi.UpdateAsync(new UpdateEmployeeModel
+                {
+                    Id = formModel.Id!.Value,
+                    FirstName = formModel.FirstName,
+                    LastName = formModel.LastName,
+                    Gender = formModel.Gender!.Value,
+                    PhoneNumber = formModel.PhoneNumber,
+                    Email = formModel.Email,
+                    Address = formModel.Address,
+                    RowVersion = formModel.RowVersion
+                });
+            }
+            else
+            {
+                result = await EmployeeApi.CreateAsync(new CreateEmployeeModel
+                {
+                    FirstName = formModel.FirstName,
+                    LastName = formModel.LastName,
+                    Gender = formModel.Gender!.Value,
+                    PhoneNumber = formModel.PhoneNumber,
+                    Email = formModel.Email,
+                    Address = formModel.Address
+                });
+            }
+
+            if (!result.IsSuccess)
+            {
+                HandleSaveError(result.Error!);
+                return;   // مودال باز می‌ماند
+            }
+
+            showModal = false;
+            await LoadAsync();
+        }
+        finally
+        {
+            isSaving = false;
+        }
+    }
+
+    private void HandleSaveError(ApiError error)
+    {
+        if (error.Errors is { Count: > 0 })
+        {
+            ShowServerErrors(error);
+            return;
+        }
+        formError = error.Detail ?? error.Title;
+    }
+
+    private void ShowServerErrors(ApiError error)
+    {
+        var unmatched = new List<string>();
+        foreach (var (key, messages) in error.Errors!)
+        {
+            var property = typeof(EmployeeFormModel).GetProperty(
+                key, BindingFlags.Public | BindingFlags.Instance | BindingFlags.IgnoreCase);
+
+            if (property is null)
+            {
+                unmatched.AddRange(messages);
+                continue;
+            }
+            messageStore.Add(new FieldIdentifier(formModel, property.Name), messages);
+        }
+        editContext.NotifyValidationStateChanged();
+        if (unmatched.Count > 0)
+            formError = string.Join(" ", unmatched);
+    }
+    // ================= Modal =================
+    private void OpenAddModal()
+    {
+        ResetForm(new EmployeeFormModel());
+        showModal = true;
+    }
+
+    private void CloseModal()
+    {
+        if (isSaving) return;
+        showModal = false;
+        formError = null;
+    }
+
+    private async Task OpenEditModal(EmployeeListModel item)
+    {
+        // آدرس و RowVersion در مدل لیست نیست، پس جزئیات را می‌گیریم
+        var result = await EmployeeApi.GetByIdAsync(item.Id);
+        if (!result.IsSuccess)
+        {
+            loadError = result.Error!.Detail ?? result.Error.Title;
+            return;
+        }
+
+        var d = result.Value!;
+        ResetForm(new EmployeeFormModel
+        {
+            Id = d.Id,
+            FirstName = d.FirstName,
+            LastName = d.LastName,
+            Gender = d.Gender,
+            PhoneNumber = d.PhoneNumber,
+            Email = d.Email,
+            Address = d.Address,
+            RowVersion = d.RowVersion
+        });
+        showModal = true;
+    }
+
+    // ================= حذف =================
+    private void OpenDeleteConfirm(EmployeeListModel employee)
+    {
+        employeeToDelete = employee;
+        deleteError = null;
+    }
+
+    private void CloseDeleteConfirm()
+    {
+        if (isDeleting) return;
+        employeeToDelete = null;
+        deleteError = null;
+    }
+
+    private async Task DeleteAsync()
+    {
+        if (employeeToDelete is null || isDeleting) return;
+        isDeleting = true;
+        deleteError = null;
+        try
+        {
+            var result = await EmployeeApi.DeleteAsync(employeeToDelete.Id);
+            if (!result.IsSuccess)
+            {
+                deleteError = result.Error!.Detail ?? result.Error.Title;
+                return;   // مودال باز می‌ماند
+            }
+
+            employeeToDelete = null;
+            await LoadAsync();
+        }
+        finally
+        {
+            isDeleting = false;
+        }
+    }
+
+}

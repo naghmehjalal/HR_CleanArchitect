@@ -1,6 +1,6 @@
 ﻿using Core.Application.DTOs.HR.Employees.Employee;
 namespace Core.Application.Features.HRManager.Employees.Employee.Queries.GetEmployeeList;
-public class GetEmployeeListQueryHandler : IRequestHandler<GetEmployeeListQuery, IReadOnlyList<EmployeeListDTO>>
+public class GetEmployeeListQueryHandler : IRequestHandler<GetEmployeeListQuery,IReadOnlyList<EmployeeListDTO>>
 {
     private readonly IEmployeeRepository _repository;
     private readonly IMapper _mapper;

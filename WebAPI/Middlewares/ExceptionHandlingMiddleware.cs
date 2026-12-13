@@ -11,6 +11,12 @@ public class ExceptionHandlingMiddleware(
     ILogger<ExceptionHandlingMiddleware> logger,
     IHostEnvironment environment)
 {
+    private static readonly JsonSerializerOptions JsonOptions =
+       new(JsonSerializerDefaults.Web)
+       {
+           Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+       };
+
     public async Task InvokeAsync(HttpContext context)
     {
         try
@@ -33,6 +39,12 @@ public class ExceptionHandlingMiddleware(
     }
     private async Task HandleExceptionAsync(HttpContext context, Exception ex)
     {
+        if (context.Response.HasStarted)
+        {
+            logger.LogWarning(ex, "Response already started; cannot write error response.");
+            return;
+        }
+
         var problem = ex switch
         {
             ValidationException ve => new ValidationProblemDetails(
@@ -86,10 +98,11 @@ public class ExceptionHandlingMiddleware(
 
         problem.Instance = context.Request.Path;
         problem.Extensions["traceId"] = context.TraceIdentifier;
+  
         context.Response.StatusCode = problem.Status!.Value;
         context.Response.ContentType = "application/problem+json";
 
-        await context.Response.WriteAsync(JsonSerializer.Serialize(problem, problem.GetType(),
-            new JsonSerializerOptions(JsonSerializerDefaults.Web)));
+        await context.Response.WriteAsync(
+            JsonSerializer.Serialize(problem, problem.GetType(), JsonOptions));
     }
 }
