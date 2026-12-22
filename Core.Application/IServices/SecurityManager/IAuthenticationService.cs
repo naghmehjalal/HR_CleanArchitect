@@ -1,13 +1,14 @@
-﻿using Core.Application.DTOs.Identity.User;
-using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using Core.Application.DTOs.Identity.Authentication;
+using Core.Application.DTOs.Identity.User;
+namespace Core.Application.IServices.SecurityManager;
 
-namespace Core.Application.IServices.SecurityManager
+public interface IAuthenticationService
 {
-    public interface IAuthenticationService
-    {
-        public Task<Result<UserDTO>> RegisterAsync(RegisterDTO register, CancellationToken cancellationToken);
-
-    }
+    Task<Result> Register(RegisterDTO dto, CancellationToken ct);
+    Task<Result> ConfirmEmail(ConfirmEmailDTO dto, CancellationToken ct);
+    Task<Result> Logout(RefreshTokenRequestDTO dto, CancellationToken ct);
+    Task<Result> ChangePassword(ChangePasswordDTO dto, CancellationToken ct);
+    Task<Result<TokenResponseDTO>> Login(LoginDTO dto, CancellationToken ct);
+    Task<Result<TokenResponseDTO>> Refresh(RefreshTokenRequestDTO dto, CancellationToken ct);
+    Task<Result> ResendConfirmationEmail(ResendConfirmationEmailDTO dto, CancellationToken ct);
 }

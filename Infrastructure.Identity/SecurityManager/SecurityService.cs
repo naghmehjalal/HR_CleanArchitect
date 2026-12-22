@@ -27,7 +27,7 @@
 //    private readonly SecurityContext _appDbContext = appDbContex;
 //    private readonly IEmailService _emailService = emailService;
 //    private readonly IHttpContextAccessor _httpContextAccessor = httpContextAccessor;
-  
+
 //    public async Task<Result<UserDTO>> RegisterAsync(RegisterDTO register, CancellationToken cancellationToken)
 //    {
 //        try
@@ -39,7 +39,7 @@
 //            newUser.IsBlocked = false;
 //            newUser.IsDeleted = false;
 
-//            // Pass the cancellationToken to async methods if possible
+//            //Pass the cancellationToken to async methods if possible
 //            var result = await _userManager.CreateAsync(newUser, register.Password);
 //            cancellationToken.ThrowIfCancellationRequested();
 
@@ -81,75 +81,75 @@
 //        }
 //        catch (Exception ex)
 //        {
-//            // Optional: log the exception
-//            var message = $"Unexpected error: {ex.Message}";
+//       // Optional: log the exception
+//       var message = $"Unexpected error: {ex.Message}";
 //            return Result<UserDTO>.Failure(
 //                 Error.Unexpected("User.RegisterUser", message));
 //        }
 //    }
 
-//    //public async Task<List<UserDTO>> GetExistUsers()
-//    //{
-//    //    var users = await _userManager.Users
-//    //                         .Where(u => !u.IsDeleted)
-//    //                         .ToListAsync();
+//    public async Task<List<UserDTO>> GetExistUsers()
+//    {
+//        var users = await _userManager.Users
+//                             .Where(u => !u.IsDeleted)
+//                             .ToListAsync();
 
-//    //    //var users = await _userManager.Users
-//    //    //    .Where(u => !u.IsDelete || u.IsDelete == null)
-//    //    //    .Select(u => new
-//    //    //    {
-//    //    //        u.Id,
-//    //    //        u.Email,
-//    //    //        u.UserName,
-//    //    //        LoginType = _appDbContext.UserLogins
-//    //    //            .Where(l => l.UserId == u.Id)
-//    //    //            .Select(l => l.LoginProvider)
-//    //    //            .FirstOrDefault() ?? "Local"
-//    //    //    })
-//    //    //    .ToListAsync();
+//        //var users = await _userManager.Users
+//        //    .Where(u => !u.IsDelete || u.IsDelete == null)
+//        //    .Select(u => new
+//        //    {
+//        //        u.Id,
+//        //        u.Email,
+//        //        u.UserName,
+//        //        LoginType = _appDbContext.UserLogins
+//        //            .Where(l => l.UserId == u.Id)
+//        //            .Select(l => l.LoginProvider)
+//        //            .FirstOrDefault() ?? "Local"
+//        //    })
+//        //    .ToListAsync();
 
-//    //    //        var users = await _userManager.Users
-//    //    //.Where(u => !u.IsDelete || u.IsDelete == null)
-//    //    //.Select(u => new
-//    //    //{
-//    //    //    u.Id,
-//    //    //    u.Email,
-//    //    //    u.UserName,
-//    //    //    LoginType = _appDbContext.UserLogins
-//    //    //        .Where(l => l.UserId == u.Id)
-//    //    //        .Select(l => l.LoginProvider)
-//    //    //        .FirstOrDefault() ?? "Local"
-//    //    //})
-//    //    //.ToListAsync();
-//    //    return _mapper.Map<List<UserDTO>>(users);
-//    //}
-//    //public async Task<List<UserDTO>> GetAllUsers()
-//    //{
-//    //    var users = await _userManager.Users
-//    //                          .ToListAsync();
+//        //        var users = await _userManager.Users
+//        //.Where(u => !u.IsDelete || u.IsDelete == null)
+//        //.Select(u => new
+//        //{
+//        //    u.Id,
+//        //    u.Email,
+//        //    u.UserName,
+//        //    LoginType = _appDbContext.UserLogins
+//        //        .Where(l => l.UserId == u.Id)
+//        //        .Select(l => l.LoginProvider)
+//        //        .FirstOrDefault() ?? "Local"
+//        //})
+//        //.ToListAsync();
+//        return _mapper.Map<List<UserDTO>>(users);
+//    }
+//    public async Task<List<UserDTO>> GetAllUsers()
+//    {
+//        var users = await _userManager.Users
+//                              .ToListAsync();
 
-//    //    return _mapper.Map<List<UserDTO>>(users);
-//    //}
-//    //public async Task<List<UserDTO>> GetUsersOfRole(string roleName)
-//    //{
+//        return _mapper.Map<List<UserDTO>>(users);
+//    }
+//    public async Task<List<UserDTO>> GetUsersOfRole(string roleName)
+//    {
 
-//    //    var users = await _userManager.GetUsersInRoleAsync(roleName);
+//        var users = await _userManager.GetUsersInRoleAsync(roleName);
 
-//    //    return _mapper.Map<List<UserDTO>>(users);
-//    //}
+//        return _mapper.Map<List<UserDTO>>(users);
+//    }
 
-//    //public async Task<UserDTO> CreateUser(CreateUserDTO createUser)
-//    //{
-//    //    var newUser = _mapper.Map<ApplicationUser>(createUser);
-//    //    var result = await _userManager.CreateAsync(newUser, createUser.Password);
-//    //    if (!result.Succeeded)
-//    //    {
-//    //        throw new ValidationException(
-//    //            result.Errors.Select(e => e.Description)
-//    //        );
-//    //    }
-//    //    return _mapper.Map<UserDTO>(newUser);
-//    //}
+//    public async Task<UserDTO> CreateUser(CreateUserDTO createUser)
+//    {
+//        var newUser = _mapper.Map<ApplicationUser>(createUser);
+//        var result = await _userManager.CreateAsync(newUser, createUser.Password);
+//        if (!result.Succeeded)
+//        {
+//            throw new ValidationException(
+//                result.Errors.Select(e => e.Description)
+//            );
+//        }
+//        return _mapper.Map<UserDTO>(newUser);
+//    }
 
 
 
@@ -196,8 +196,8 @@
 //        return false;
 
 //    }
-//    //--------------------------------------------------------------------------------
-//    //--------------------------------------------------------------------------------
+//    --------------------------------------------------------------------------------
+//    --------------------------------------------------------------------------------
 //    #region Role
 //    public async Task<List<ApplicationRole>> GetRoles()
 //    {
@@ -211,89 +211,89 @@
 //        return role == null ? throw new ArgumentNullException(nameof(id)) : role;
 //    }
 
-//    //public async Task<IdentityResult> CreateRole(CreateRoleDto CreateRole)
-//    //{
-//    //    var role = new IdentityRole(CreateRole.Name);
-//    //    var result = await _roleManager.CreateAsync(role);
-//    //    return result;
-//    //}
+//    public async Task<IdentityResult> CreateRole(CreateRoleDto CreateRole)
+//    {
+//        var role = new IdentityRole(CreateRole.Name);
+//        var result = await _roleManager.CreateAsync(role);
+//        return result;
+//    }
 
-//    //public async Task<IdentityResult> UpdateRole(UpdateRoleDTO editRole)
-//    //{
-//    //    var role = await _roleManager.FindByIdAsync(editRole.Id);
-//    //    if (role != null)
-//    //    {
-//    //        role.Name = editRole.Name;
-//    //        role.NormalizedName = editRole.Name.ToUpperInvariant();
+//    public async Task<IdentityResult> UpdateRole(UpdateRoleDTO editRole)
+//    {
+//        var role = await _roleManager.FindByIdAsync(editRole.Id);
+//        if (role != null)
+//        {
+//            role.Name = editRole.Name;
+//            role.NormalizedName = editRole.Name.ToUpperInvariant();
 
-//    //        var result = await _roleManager.UpdateAsync(role);
-//    //        return result;
-//    //        // return await _roleManager.UpdateAsync(rol);
-//    //    }
-//    //    return new IdentityResult { Errors = { } };
-//    //}
+//            var result = await _roleManager.UpdateAsync(role);
+//            return result;
+//            // return await _roleManager.UpdateAsync(rol);
+//        }
+//        return new IdentityResult { Errors = { } };
+//    }
 
-//    //public async Task<IdentityResult> UpdateRole(Role_DTO editRole)
-//    //{
-//    //    // 1️⃣ بررسی وجود نقش
-//    //    var role = await _roleManager.FindByIdAsync(editRole.Id);
-//    //    if (role == null)
-//    //        return IdentityResult.Failed(new IdentityError
-//    //        {
-//    //            Code = "RoleNotFound",
-//    //            Description = "The specified role does not exist."
-//    //        });
+//    public async Task<IdentityResult> UpdateRole(Role_DTO editRole)
+//    {
+//        // 1️⃣ بررسی وجود نقش
+//        var role = await _roleManager.FindByIdAsync(editRole.Id);
+//        if (role == null)
+//            return IdentityResult.Failed(new IdentityError
+//            {
+//                Code = "RoleNotFound",
+//                Description = "The specified role does not exist."
+//            });
 
-//    //    // 2️⃣ بررسی تکراری نبودن نام نقش
-//    //    var existingRole = await _roleManager.FindByNameAsync(editRole.Name);
-//    //    if (existingRole != null && existingRole.Id != editRole.Id)
-//    //        return IdentityResult.Failed(new IdentityError
-//    //        {
-//    //            Code = "DuplicateRoleName",
-//    //            Description = $"A role with the name '{editRole.Name}' already exists."
-//    //        });
+//        // 2️⃣ بررسی تکراری نبودن نام نقش
+//        var existingRole = await _roleManager.FindByNameAsync(editRole.Name);
+//        if (existingRole != null && existingRole.Id != editRole.Id)
+//            return IdentityResult.Failed(new IdentityError
+//            {
+//                Code = "DuplicateRoleName",
+//                Description = $"A role with the name '{editRole.Name}' already exists."
+//            });
 
-//    //    // 3️⃣ مقداردهی فیلدها
-//    //    role.Name = editRole.Name;
-//    //    role.NormalizedName = editRole.Name.ToUpperInvariant();
+//        // 3️⃣ مقداردهی فیلدها
+//        role.Name = editRole.Name;
+//        role.NormalizedName = editRole.Name.ToUpperInvariant();
 
-//    //    try
-//    //    {
-//    //        // 4️⃣ تلاش برای بروزرسانی
-//    //        var result = await _roleManager.UpdateAsync(role);
+//        try
+//        {
+//            // 4️⃣ تلاش برای بروزرسانی
+//            var result = await _roleManager.UpdateAsync(role);
 
-//    //        // 5️⃣ بررسی نتیجه
-//    //        if (!result.Succeeded)
-//    //        {
-//    //            // بررسی خطای همزمانی
-//    //            var concurrencyError = result.Errors.FirstOrDefault(e =>
-//    //                e.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure));
+//            // 5️⃣ بررسی نتیجه
+//            if (!result.Succeeded)
+//            {
+//                // بررسی خطای همزمانی
+//                var concurrencyError = result.Errors.FirstOrDefault(e =>
+//                    e.Code == nameof(IdentityErrorDescriber.ConcurrencyFailure));
 
-//    //            if (concurrencyError != null)
-//    //            {
-//    //                return IdentityResult.Failed(new IdentityError
-//    //                {
-//    //                    Code = "ConcurrencyConflict",
-//    //                    Description = "The role was modified or deleted by another process. Please reload and try again."
-//    //                });
-//    //            }
+//                if (concurrencyError != null)
+//                {
+//                    return IdentityResult.Failed(new IdentityError
+//                    {
+//                        Code = "ConcurrencyConflict",
+//                        Description = "The role was modified or deleted by another process. Please reload and try again."
+//                    });
+//                }
 
-//    //            // سایر خطاها را برگردان
-//    //            return result;
-//    //        }
+//                // سایر خطاها را برگردان
+//                return result;
+//            }
 
-//    //        return result; // موفقیت‌آمیز
-//    //    }
-//    //    catch (Exception ex)
-//    //    {
-//    //        // 6️⃣ مدیریت خطای غیرمنتظره
-//    //        return IdentityResult.Failed(new IdentityError
-//    //        {
-//    //            Code = "Exception",
-//    //            Description = $"Unexpected error occurred while updating the role: {ex.Message}"
-//    //        });
-//    //    }
-//    //}
+//            return result; // موفقیت‌آمیز
+//        }
+//        catch (Exception ex)
+//        {
+//            // 6️⃣ مدیریت خطای غیرمنتظره
+//            return IdentityResult.Failed(new IdentityError
+//            {
+//                Code = "Exception",
+//                Description = $"Unexpected error occurred while updating the role: {ex.Message}"
+//            });
+//        }
+//    }
 
 
 //    public async Task<IdentityResult> DeleteRole(string id)
@@ -310,85 +310,85 @@
 
 //    }
 
-//    //public async Task<List<RoleSelectionDTO>> GetRolesWithSelectionForUserAsync(string userId)
-//    //{
+//    public async Task<List<RoleSelectionDTO>> GetRolesWithSelectionForUserAsync(string userId)
+//    {
 
-//    //    var allRoles = _roleManager.Roles.ToList();
-//    //    var roleList = new List<RoleSelectionDTO>();
+//        var allRoles = _roleManager.Roles.ToList();
+//        var roleList = new List<RoleSelectionDTO>();
 
-//    //    if (allRoles.Count == 0)
-//    //        return roleList;
+//        if (allRoles.Count == 0)
+//            return roleList;
 
-//    //    if (userId != "0")
-//    //    {
-//    //        var user = await _userManager.FindByIdAsync(userId);
-//    //        if (user == null)
-//    //            throw new ArgumentNullException(nameof(userId));
+//        if (userId != "0")
+//        {
+//            var user = await _userManager.FindByIdAsync(userId);
+//            if (user == null)
+//                throw new ArgumentNullException(nameof(userId));
 
-//    //        var userRoles = await _userManager.GetRolesAsync(user);
-//    //        if (userRoles.Count != 0)
-//    //        {
-//    //            roleList = allRoles.Select(role => new RoleSelectionDTO
-//    //            {
-//    //                RoleName = role.Name,
-//    //                IsSelected = userRoles.Contains(role.Name)
-//    //            }).ToList();
-//    //            return roleList;
-//    //        }
-//    //    }
+//            var userRoles = await _userManager.GetRolesAsync(user);
+//            if (userRoles.Count != 0)
+//            {
+//                roleList = allRoles.Select(role => new RoleSelectionDTO
+//                {
+//                    RoleName = role.Name,
+//                    IsSelected = userRoles.Contains(role.Name)
+//                }).ToList();
+//                return roleList;
+//            }
+//        }
 
-//    //    roleList = allRoles.Select(role => new RoleSelectionDTO
-//    //    {
-//    //        RoleName = role.Name,
-//    //        IsSelected = false
-//    //    }).ToList();
+//        roleList = allRoles.Select(role => new RoleSelectionDTO
+//        {
+//            RoleName = role.Name,
+//            IsSelected = false
+//        }).ToList();
 
-//    //    return roleList;
-//    //}
+//        return roleList;
+//    }
 
-//    //public async Task<RoleSelectionOfUserDTO> GetRolesWithSelectionForUserAsync(string userId)
-//    //{
-//    //    var assignRole = new RoleSelectionOfUserDTO();
-//    //    var user = await _userManager.FindByIdAsync(userId);
+//    public async Task<RoleSelectionOfUserDTO> GetRolesWithSelectionForUserAsync(string userId)
+//    {
+//        var assignRole = new RoleSelectionOfUserDTO();
+//        var user = await _userManager.FindByIdAsync(userId);
 
-//    //    if (user == null)
-//    //        throw new ArgumentNullException(nameof(userId));
+//        if (user == null)
+//            throw new ArgumentNullException(nameof(userId));
 
-//    //    //------------------------------------------
+//        //------------------------------------------
 
-//    //    assignRole.UserId = user.Id;
-//    //    assignRole.UserName = user.UserName;
+//        assignRole.UserId = user.Id;
+//        assignRole.UserName = user.UserName;
 
-//    //    var allRoles = _roleManager.Roles.ToList();
-//    //    var roleList = new List<RoleSelectionDTO>();
+//        var allRoles = _roleManager.Roles.ToList();
+//        var roleList = new List<RoleSelectionDTO>();
 
 
-//    //    //------------------------------------------
-//    //    if (allRoles.Count == 0)
-//    //        return assignRole;
-//    //    //-------------------------------------------
+//        //------------------------------------------
+//        if (allRoles.Count == 0)
+//            return assignRole;
+//        //-------------------------------------------
 
-//    //    var userRoles = await _userManager.GetRolesAsync(user);
-//    //    if (userRoles.Count != 0)
-//    //    {
-//    //        roleList = allRoles.Select(role => new RoleSelectionDTO
-//    //        {
-//    //            RoleName = role.Name,
-//    //            IsSelected = userRoles.Contains(role.Name)
-//    //        }).ToList();
-//    //    }
-//    //    else
-//    //    {
-//    //        roleList = allRoles.Select(role => new RoleSelectionDTO
-//    //        {
-//    //            RoleName = role.Name,
-//    //            IsSelected = false
-//    //        }).ToList();
-//    //    }
-//    //    assignRole.roleSelections = roleList;
+//        var userRoles = await _userManager.GetRolesAsync(user);
+//        if (userRoles.Count != 0)
+//        {
+//            roleList = allRoles.Select(role => new RoleSelectionDTO
+//            {
+//                RoleName = role.Name,
+//                IsSelected = userRoles.Contains(role.Name)
+//            }).ToList();
+//        }
+//        else
+//        {
+//            roleList = allRoles.Select(role => new RoleSelectionDTO
+//            {
+//                RoleName = role.Name,
+//                IsSelected = false
+//            }).ToList();
+//        }
+//        assignRole.roleSelections = roleList;
 
-//    //    return assignRole;
-//    //}
+//        return assignRole;
+//    }
 
 //    public Task<List<UserDTO>> GetExistUsers()
 //    {

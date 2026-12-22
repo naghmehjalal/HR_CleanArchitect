@@ -1,174 +1,157 @@
-﻿//using Core.Application.Common.Results;
-//using Core.Application.DTOs.Identity.User;
-//using Core.Application.IServices.SecurityManager;
-//using Infrastructure.Identity.AspNetIdentity;
-//using Microsoft.AspNetCore.Identity;
-//using Microsoft.EntityFrameworkCore;
+﻿using System.Linq.Expressions;
+using Core.Application.Common.Results;
+using Core.Application.DTOs.Identity.User;
+using Core.Application.IServices.SecurityManager;
+using Infrastructure.Identity.AspNetIdentity;
+using Infrastructure.Identity.Constant;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 
-//namespace Infrastructure.Identity.SecurityManager
-//{
-//    public class UserService(UserManager<ApplicationUser> userManager) : IUserService
-//    {
-//        private readonly UserManager<ApplicationUser> _userManager = userManager;
-//        public async Task<Result<UserDTO>> CreateUser(CreateUserDTO createUser, CancellationToken cancellationToken)
-//        {
-//            try
-//            {
-//                cancellationToken.ThrowIfCancellationRequested();
-//                var newUser = new ApplicationUser(createUser.Email,createUser.UserName,
-//                                                    createUser.FirstName,createUser.LastName);
-//                var result = await _userManager.CreateAsync(newUser, createUser.Password);
-//                if (!result.Succeeded)
-//                {
-//                    var message = string.Join(", ", result.Errors.Select(e => e.Description));
-//                    return Result<UserDTO>.Failure(Error.Unexpected("User.CreateUser", message));
-//                }
+namespace Infrastructure.Identity.SecurityManager;
 
-//                var userDto = new UserDTO
-//                {
-//                    UserId = newUser.Id,
-//                    Email = newUser.Email!,
-//                    FirstName = newUser.FirstName,
-//                    LastName = newUser.LastName,
-//                    EmailConfirmed = newUser.EmailConfirmed,
-//                    IsBlocked = newUser.IsBlocked,
-//                    IsDeleted = newUser.IsDeleted,
-//                };
-//                return Result<UserDTO>.Success(userDto);
-//            }
-//            catch (OperationCanceledException)
-//            {
-//                var message = "Operation was canceled.";
-//                return Result<UserDTO>.Failure(Error.Cancel("User.CreateUser", message));
-//            }
-//            catch (Exception)
-//            {
-//                return Result<UserDTO>.Failure(Error.Unexpected("User.CreateUser", "An unexpected error occurred."));
-//            }
-//        }
-//        public async Task<Result<UserDTO>> UpdateUser(UpdateUserDTO updateUser, CancellationToken cancellationToken)
-//        {
-//            try
-//            {
-//                cancellationToken.ThrowIfCancellationRequested();
+public class UserService(UserManager<ApplicationUser> userManager,
+                         ILogger<UserService> logger) : IUserService
+{
+    // One projection used by both queries and single-entity mapping
+    private static readonly Expression<Func<ApplicationUser, UserDTO>> Projection = u => new UserDTO
+    {
+        UserId = u.Id,
+        UserName = u.UserName!,
+        Email = u.Email!,
+        FirstName = u.FirstName,
+        LastName = u.LastName,
+        Gender = u.Gender,
+        EmailConfirmed = u.EmailConfirmed,
+        IsBlocked = u.IsBlocked,
+        IsDeleted = u.IsDeleted
+    };
 
-//                var user = await _userManager.FindByIdAsync(updateUser.Id.ToString());
-//                if (user == null)
-//                    return Result<UserDTO>.Failure(Error.NotFound("User.UpdateUser", $"User with id '{updateUser.Id}' was not found."));
+    private static readonly Func<ApplicationUser, UserDTO> ToDto = Projection.Compile();
 
-//                user.FirstName = updateUser.FirstName;
-//                user.LastName = updateUser.LastName;
-//                user.Gender = updateUser.Gender;
-//                var result = await _userManager.UpdateAsync(user);
+    // Goes through the global !IsDeleted filter (unlike FindByIdAsync)
+    private Task<ApplicationUser?> FindActiveAsync(Guid id, CancellationToken ct)
+        => userManager.Users.FirstOrDefaultAsync(u => u.Id == id, ct);
 
-//                if (!result.Succeeded)
-//                {
-//                    var message = string.Join(", ", result.Errors.Select(e => e.Description));
-//                    return Result<UserDTO>.Failure(Error.Unexpected("User.UpdateUser", message));
-//                }
+    public async Task<Result<UserDTO>> CreateUser(CreateUserDTO dto, CancellationToken cancellationToken)
+    {
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
 
-//                var userDto = new UserDTO
-//                {
-//                    UserId = user.Id,
-//                    Email = user.Email!,
-//                    FirstName = user.FirstName,
-//                    LastName = user.LastName,
-//                    EmailConfirmed = user.EmailConfirmed,
-//                    IsBlocked = user.IsBlocked,
-//                    IsDeleted = user.IsDeleted,
-//                };
-//                return Result<UserDTO>.Success(userDto);
-//            }
-//            catch (OperationCanceledException)
-//            {
-//                var message = "Operation was canceled.";
-//                return Result<UserDTO>.Failure(Error.Cancel("User.UpdateUser", message));
-//            }
-//            catch (Exception)
-//            {
-//               return Result<UserDTO>.Failure( Error.Unexpected("User.UpdateUser", "Unexpected error"));
-//            }
-//        }
-//        public async Task<Result<bool>> SoftDeleteUser(Guid userId, CancellationToken cancellationToken)
-//        {
-//            try
-//            {
-//                cancellationToken.ThrowIfCancellationRequested();
+            var user = new ApplicationUser(dto.Email, dto.UserName, dto.FirstName, dto.LastName);
+            var result = await userManager.CreateAsync(user, dto.Password);
 
-//                var user = await _userManager.FindByIdAsync(userId.ToString());
-//                if (user is null)
-//                    return Result<bool>.Failure(Error.NotFound("User.SoftDeleteUser", $"User with id '{userId}' was not found."));
+            return result.Succeeded
+                ? Result<UserDTO>.Success(ToDto(user))
+                : result.ToFailure<UserDTO>("User.CreateUser");
+        }
+        catch (OperationCanceledException)
+        {
+            return Result<UserDTO>.Failure(Error.Cancelled("User.CreateUser", IdentityMessages.Common.Canceled));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error while creating user {UserName}", dto.UserName);
+            return Result<UserDTO>.Failure(Error.Unexpected("User.CreateUser", IdentityMessages.Common.Unexpected));
+        }
+    }
 
-//                user.IsDeleted = true;
-//                var result = await _userManager.UpdateAsync(user);
+    public async Task<Result<UserDTO>> UpdateUser(UpdateUserDTO dto, CancellationToken cancellationToken)
+    {
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
 
-//                if (!result.Succeeded)
-//                {
-//                    var message = string.Join(", ", result.Errors.Select(e => e.Description));
-//                    return Result<bool>.Failure(Error.Unexpected("User.SoftDeleteUser", message));
-//                }
-//                return Result<bool>.Success(true);
-//            }
-//            catch (OperationCanceledException)
-//            {
-//                var message = "Operation was canceled.";
-//                return Result<bool>.Failure(Error.Cancel("User.SoftDeleteUser", message));
-//            }
-//            catch (Exception)
-//            {
-//                return Result<bool>.Failure(Error.Unexpected("User.SoftDeleteUser", "Unexpected error"));
-//            }
-//        }
-//        public async Task<List<UserDTO>> GetActiveUsers()
-//        {
-//            var list = await _userManager.Users
-//                .Where(u => !u.IsDeleted )
-//                .Select  (u => new UserDTO{
-//                    UserId = u.Id,
-//                    UserName = u.UserName!,
-//                    Email = u.Email!,
-//                    FirstName = u.FirstName,
-//                    LastName = u.LastName,
-//                    Gender = u.Gender,
-//                    EmailConfirmed = u.EmailConfirmed,
-//                    IsBlocked = u.IsBlocked,
-//                    IsDeleted = u.IsDeleted
-//                }).ToListAsync();
+            var user = await FindActiveAsync(dto.Id, cancellationToken);
+            if (user is null)
+                return Result<UserDTO>.Failure(Error.NotFound("User.UpdateUser", IdentityMessages.User.NotFound));
 
-//            return list;
-//        }
-//        public async Task<List<UserDTO>> GetAllUsers()
-//        {
-//            var list = await _userManager.Users
-//                .Select(u => new UserDTO
-//                {
-//                    UserId = u.Id,
-//                    UserName = u.UserName!,
-//                    Email = u.Email!,
-//                    FirstName = u.FirstName,
-//                    LastName = u.LastName,
-//                    Gender = u.Gender,
-//                    EmailConfirmed = u.EmailConfirmed,
-//                    IsBlocked = u.IsBlocked,
-//                    IsDeleted = u.IsDeleted
-//                }).ToListAsync();
+            user.FirstName = dto.FirstName;
+            user.LastName = dto.LastName;
+            user.Gender = dto.Gender;
 
-//            return list;
-//        }
-//        public async Task<bool> UserNameExistsAsync(string userName)
-//        {
-//            var user = await _userManager.FindByNameAsync(userName);
-//            if (user != null)
-//                return true;
-//            return false;
-//        }
-//        public async Task<bool> EmailExistsAsync(string email)
-//        {
-//            var user = await _userManager.FindByEmailAsync(email);
-//            if (user != null)
-//                return true;
-//            return false;
-//        }
+            var result = await userManager.UpdateAsync(user);
 
-//    }
-//}
+            return result.Succeeded
+                ? Result<UserDTO>.Success(ToDto(user))
+                : result.ToFailure<UserDTO>("User.UpdateUser");
+        }
+        catch (OperationCanceledException)
+        {
+            return Result<UserDTO>.Failure(Error.Cancelled("User.UpdateUser", IdentityMessages.Common.Canceled));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error while updating user {UserId}", dto.Id);
+            return Result<UserDTO>.Failure(Error.Unexpected("User.UpdateUser", IdentityMessages.Common.Unexpected));
+        }
+    }
+
+    public async Task<Result> SoftDeleteUser(Guid userId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+
+            var user = await FindActiveAsync(userId, cancellationToken);
+            if (user is null)
+                return Result.Failure(Error.NotFound("User.SoftDeleteUser", IdentityMessages.User.NotFound));
+
+            // The last active admin must not be deleted
+            if (await userManager.IsInRoleAsync(user, RoleNames.Admin))
+            {
+                var admins = await userManager.GetUsersInRoleAsync(RoleNames.Admin);
+                if (admins.Count <= 1)
+                    return Result.Failure(Error.Validation("User.SoftDeleteUser", IdentityMessages.User.CannotDeleteLastAdmin));
+            }
+
+            user.IsDeleted = true;
+            var result = await userManager.UpdateAsync(user);
+            if (!result.Succeeded)
+                return result.ToFailure("User.SoftDeleteUser");
+
+            // Invalidate existing tokens/sessions of the deleted user
+            await userManager.UpdateSecurityStampAsync(user);
+
+            return Result.Success(true);
+        }
+        catch (OperationCanceledException)
+        {
+            return Result.Failure(Error.Cancelled("User.SoftDeleteUser", IdentityMessages.Common.Canceled));
+        }
+        catch (Exception ex)
+        {
+            logger.LogError(ex, "Unexpected error while deleting user {UserId}", userId);
+            return Result.Failure(Error.Unexpected("User.SoftDeleteUser", IdentityMessages.Common.Unexpected));
+        }
+    }
+
+    // The global !IsDeleted filter already applies here
+    public Task<List<UserDTO>> GetActiveUsers(CancellationToken cancellationToken = default)
+        => userManager.Users
+            .AsNoTracking()
+            .Select(Projection)
+            .ToListAsync(cancellationToken);
+
+    public Task<List<UserDTO>> GetAllUsers(CancellationToken cancellationToken = default)
+        => userManager.Users
+            .IgnoreQueryFilters()
+            .AsNoTracking()
+            .Select(Projection)
+            .ToListAsync(cancellationToken);
+
+    public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default)
+    {
+        var normalized = userManager.NormalizeEmail(email);
+        return userManager.Users.AnyAsync(u => u.NormalizedEmail == normalized, cancellationToken);
+    }
+
+    public Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default)
+    {
+        var normalized = userManager.NormalizeName(userName);
+        return userManager.Users.AnyAsync(u => u.NormalizedUserName == normalized, cancellationToken);
+    }
+
+ 
+}

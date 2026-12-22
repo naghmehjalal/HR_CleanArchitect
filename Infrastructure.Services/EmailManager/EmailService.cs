@@ -1,48 +1,38 @@
 ﻿using Core.Application.IServices.EmailManager;
 using MailKit.Net.Smtp;
+using MailKit.Security;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MimeKit;
 
 namespace Infrastructure.Services.EmailManager;
 
-public class EmailService : IEmailService
+public class EmailService(IOptions<EmailSettings> options, ILogger<EmailService> logger) : IEmailService
 {
-    private readonly EmailSettings _emailSettings;
-    public EmailService(IOptions<EmailSettings> emailSettings)
-    {
-        _emailSettings = emailSettings.Value;
-    }
-    public async Task SendEmailAsync(string email, string subject, string message)
-    {
-        var mimeMessage = new MimeMessage();
-        mimeMessage.From.Add(new MailboxAddress("Identity project", _emailSettings.SmtpUser));
-        mimeMessage.To.Add(new MailboxAddress("", email));
-        mimeMessage.Subject = subject;
+    private readonly EmailSettings _settings = options.Value;
 
-        mimeMessage.Body = new TextPart("html")
-        {
-            Text = message
-        };
-
+    public async Task SendEmailAsync(string email, string subject, string message,
+                                     CancellationToken cancellationToken = default)
+    {
+        var mime = new MimeMessage();
+        mime.From.Add(new MailboxAddress(_settings.FromName, _settings.SmtpUser));
+        mime.To.Add(new MailboxAddress("", email));
+        mime.Subject = subject;
+        mime.Body = new TextPart("html") { Text = message };
 
         using var client = new SmtpClient();
         try
         {
-            // Establish SMTP Connection
-            await client.ConnectAsync(_emailSettings.SmtpServer, _emailSettings.SmtpPort, MailKit.Security.SecureSocketOptions.StartTls);
-
-            // Authenticate with the SMTP server
-            await client.AuthenticateAsync(_emailSettings.SmtpUser, _emailSettings.SmtpPass);
-
-            // Send the email
-            await client.SendAsync(mimeMessage);
-
-            // Disconnect cleanly
-            await client.DisconnectAsync(true);
+            await client.ConnectAsync(_settings.SmtpServer, _settings.SmtpPort,
+                                      SecureSocketOptions.Auto, cancellationToken);
+            await client.AuthenticateAsync(_settings.SmtpUser, _settings.SmtpPass, cancellationToken);
+            await client.SendAsync(mime, cancellationToken);
+            await client.DisconnectAsync(true, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException)
         {
-            Console.WriteLine($"Error sending email: {ex.Message}");
+            logger.LogError(ex, "Failed to send email to {Email}", email);
+            throw;
         }
     }
 }

@@ -5,6 +5,11 @@ namespace Infrastructure.Identity.AspNetIdentity;
 
 public class ApplicationRole : IdentityRole<Guid>, IAuditableEntity
 {
+    public ApplicationRole()
+    {
+        
+    }
+
     public ApplicationRole(string name)
     {
         Name = name;

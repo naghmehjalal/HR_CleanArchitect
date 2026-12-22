@@ -1,162 +1,238 @@
-﻿
-@* Components/Layout/Sidebar.razor *@
+﻿@* Components/Layout/Sidebar.razor *@
+@implements IDisposable
 @inject NavigationManager Navigation
 
-<aside class="hr-sidebar" dir="rtl">
+<div class="sidebar-shell" dir="rtl">
 
-    <div class="sidebar-brand">
-        <span class="brand-icon">HR</span>
-        <div>
-            <h5>مدیریت منابع انسانی</h5>
-            <small>پنل مدیریت</small>
+    @* ستون tabهای عمودی *@
+    <div class="tab-rail" role="tablist" aria-orientation="vertical">
+
+        <button type="button" role="tab"
+                class="rail-tab @(activeTab == SidebarTab.Profile ? "active" : "")"
+                aria-selected="@(activeTab == SidebarTab.Profile)"
+                @onclick="() => activeTab = SidebarTab.Profile">
+            <span class="rail-icon">♙</span>
+            <span class="rail-text">اطلاعات کاربر</span>
+        </button>
+
+        <button type="button" role="tab"
+                class="rail-tab @(activeTab == SidebarTab.Hr ? "active" : "")"
+                aria-selected="@(activeTab == SidebarTab.Hr)"
+                @onclick="() => activeTab = SidebarTab.Hr">
+            <span class="rail-icon">♙</span>
+            <span class="rail-text">منابع انسانی</span>
+        </button>
+
+        <button type="button" role="tab"
+                class="rail-tab @(activeTab == SidebarTab.Identity ? "active" : "")"
+                aria-selected="@(activeTab == SidebarTab.Identity)"
+                @onclick="() => activeTab = SidebarTab.Identity">
+            <span class="rail-icon">⚿</span>
+            <span class="rail-text"> امنیت </span>
+        </button>
+
+    </div>
+
+    <aside class="hr-sidebar" role="tabpanel">
+
+        <div class="sidebar-brand">
+            <span class="brand-icon">@(activeTab == SidebarTab.Hr ? "HR" : "ID")</span>
+            <div>
+                <h5>@(activeTab == SidebarTab.Hr ? "مدیریت منابع انسانی" : "مدیریت هویت و دسترسی")</h5>
+                <small>پنل مدیریت</small>
+            </div>
         </div>
-    </div>
 
-    <nav class="sidebar-nav">
-        @* Dashboard *@
-        <NavLink href="/"
-                 Match="NavLinkMatch.All"
-                 class="menu-link">
-            <span class="menu-icon">⌂</span>
-            <span class="menu-text">داشبورد</span>
-        </NavLink>
+        <nav class="sidebar-nav">
 
-        @* Employees *@
-        <button type="button"
-                class="menu-link menu-toggle"
-                aria-expanded="@employeesExpanded"
-                @onclick="ToggleEmployees">
-
-            <span class="menu-icon">♙</span>
-            <span class="menu-text">کارکنان</span>
-            <span class="arrow">
-                @(employeesExpanded ? "⌄" : "‹")
-            </span>
-        </button>
-
-        @if (employeesExpanded)
-        {
-            <div class="submenu">
-                <NavLink href="/employee" class="submenu-link">
-                    لیست کارکنان
-                </NavLink>
-                <NavLink href="/EmployeeEducation" class="submenu-link">
-                    سوابق تحصیلی
-                </NavLink>
-                <NavLink href="/EmployeePosition" class="submenu-link">
-                    سوابق سمت
-                </NavLink>
-            </div>
-        }
-
-        @* Departments *@
-        <button type="button"
-                class="menu-link menu-toggle"
-                aria-expanded="@departmentsExpanded"
-                @onclick="ToggleDepartments">
-
-            <span class="menu-icon">▤</span>
-            <span class="menu-text">ساختار سازمانی</span>
-            <span class="arrow">
-                @(departmentsExpanded ? "⌄" : "‹")
-            </span>
-        </button>
-
-        @if (departmentsExpanded)
-        {
-            <div class="submenu">
-                <NavLink href="/Department" class="submenu-link">
-                    واحد سازمانی
+            @if (activeTab == SidebarTab.Hr)
+            {
+                @* Dashboard *@
+                <NavLink href="/" Match="NavLinkMatch.All" class="menu-link">
+                    <span class="menu-icon">⌂</span>
+                    <span class="menu-text">داشبورد</span>
                 </NavLink>
 
-                <NavLink href="/Position" class="submenu-link">
-                    سمت سازمانی
+                @* Employees *@
+                <button type="button" class="menu-link menu-toggle"
+                        aria-expanded="@employeesExpanded" @onclick="ToggleEmployees">
+                    <span class="menu-icon">♙</span>
+                    <span class="menu-text">کارکنان</span>
+                    <span class="arrow">@(employeesExpanded ? "⌄" : "‹")</span>
+                </button>
+
+                @if (employeesExpanded)
+                {
+                    <div class="submenu">
+                        <NavLink href="/employee" class="submenu-link">لیست کارکنان</NavLink>
+                        <NavLink href="/EmployeeEducation" class="submenu-link">سوابق تحصیلی</NavLink>
+                        <NavLink href="/EmployeePosition" class="submenu-link">سوابق سمت</NavLink>
+                    </div>
+                }
+
+                @* Departments *@
+                <button type="button" class="menu-link menu-toggle"
+                        aria-expanded="@departmentsExpanded" @onclick="ToggleDepartments">
+                    <span class="menu-icon">▤</span>
+                    <span class="menu-text">ساختار سازمانی</span>
+                    <span class="arrow">@(departmentsExpanded ? "⌄" : "‹")</span>
+                </button>
+
+                @if (departmentsExpanded)
+                {
+                    <div class="submenu">
+                        <NavLink href="/Department" class="submenu-link">واحد سازمانی</NavLink>
+                        <NavLink href="/Position" class="submenu-link">سمت سازمانی</NavLink>
+                    </div>
+                }
+
+                @* Leave Management *@
+                <button type="button" class="menu-link menu-toggle"
+                        aria-expanded="@leaveExpanded" @onclick="ToggleLeave">
+                    <span class="menu-icon">▦</span>
+                    <span class="menu-text">مدیریت مرخصی</span>
+                    <span class="arrow">@(leaveExpanded ? "⌄" : "‹")</span>
+                </button>
+
+                @if (leaveExpanded)
+                {
+                    <div class="submenu">
+                        <NavLink href="/LeaveRequest" class="submenu-link">درخواست‌های مرخصی</NavLink>
+                        <NavLink href="/leaveType" class="submenu-link">انواع مرخصی</NavLink>
+                    </div>
+                }
+
+                @* Settings *@
+                <button type="button" class="menu-link menu-toggle"
+                        aria-expanded="@settingsExpanded" @onclick="ToggleSettings">
+                    <span class="menu-icon">⚙</span>
+                    <span class="menu-text">تنظیمات</span>
+                    <span class="arrow">@(settingsExpanded ? "⌄" : "‹")</span>
+                </button>
+
+                @if (settingsExpanded)
+                {
+                    <div class="submenu">
+                        <NavLink href="/Degree" class="submenu-link">مقطع تحصیلی</NavLink>
+                        <NavLink href="/Education" class="submenu-link">مؤسسات و رشته‌های تحصیلی</NavLink>
+                    </div>
+                }
+            }
+            else if (activeTab == SidebarTab.Identity)
+            {
+                @* Identity *@
+               
+                @* Users *@
+                <button type="button" class="menu-link menu-toggle"
+                        aria-expanded="@usersExpanded" @onclick="ToggleUsers">
+                    <span class="menu-icon">♙</span>
+                    <span class="menu-text">کاربران</span>
+                    <span class="arrow">@(usersExpanded ? "⌄" : "‹")</span>
+                </button>
+
+                @if (usersExpanded)
+                {
+                    <div class="submenu">
+                        <NavLink href="/Users" class="submenu-link">لیست کاربران </NavLink>
+                     @*    <NavLink href="/EmployeeEducation" class="submenu-link">  </NavLink>
+                        <NavLink href="/EmployeePosition" class="submenu-link"> </NavLink> *@
+                    </div>
+                }
+
+                @* Roles *@
+                <button type="button" class="menu-link menu-toggle"
+                        aria-expanded="@rolesExpanded" @onclick="ToggleRoles">
+                    <span class="menu-icon">⚿</span>
+                    <span class="menu-text">نقش ها</span>
+                    <span class="arrow">@(usersExpanded ? "⌄" : "‹")</span>
+                </button>
+
+                @if (rolesExpanded)
+                {
+                    <div class="submenu">
+                        <NavLink href="/Roles" class="submenu-link">لیست نقش ها </NavLink>
+                        @*    <NavLink href="/EmployeeEducation" class="submenu-link">  </NavLink>
+                        <NavLink href="/EmployeePosition" class="submenu-link"> </NavLink> *@
+                    </div>
+                }
+
+
+                <NavLink href="/identity/clients" class="menu-link">
+                    <span class="menu-icon">▦</span>
+                    <span class="menu-text">کلاینت‌ها</span>
                 </NavLink>
-            </div>
-        }
+            }
+            else
+            {
+                <button type="button" class="menu-link menu-toggle"
+                        aria-expanded="@profileExpanded" @onclick="ToggleProfile">
+                    <span class="menu-icon">♙</span>
+                    <span class="menu-text">پروفایل</span>
+                    <span class="arrow">@(profileExpanded ? "⌄" : "‹")</span>
+                </button>
 
-        @* Leave Management *@
-        <button type="button"
-                class="menu-link menu-toggle"
-                aria-expanded="@leaveExpanded"
-                @onclick="ToggleLeave">
+                @if (profileExpanded)
+                {
+                    <div class="submenu">
+                        <NavLink href="/Profile" class="submenu-link"> ویرایش پروفایل </NavLink>
+                        @*    <NavLink href="/EmployeeEducation" class="submenu-link">  </NavLink>
+                        <NavLink href="/EmployeePosition" class="submenu-link"> </NavLink> *@
+                    </div>
+                }
+            }
+        </nav>
 
-            <span class="menu-icon">▦</span>
-            <span class="menu-text">مدیریت مرخصی</span>
-            <span class="arrow">
-                @(leaveExpanded ? "⌄" : "‹")
-            </span>
-        </button>
+        <div class="sidebar-footer">
+            سیستم مدیریت منابع انسانی
+        </div>
 
-        @if (leaveExpanded)
-        {
-            <div class="submenu">
-                <NavLink href="/LeaveRequest" class="submenu-link">
-                    درخواست‌های مرخصی
-                </NavLink>
-
-                <NavLink href="/leaveType" class="submenu-link">
-                    انواع مرخصی
-                </NavLink>
-            </div>
-        }
-
-        @* Settings *@
-        <button type="button"
-                class="menu-link menu-toggle"
-                aria-expanded="@settingsExpanded"
-                @onclick="ToggleSettings">
-
-            <span class="menu-icon">⚙</span>
-            <span class="menu-text">تنظیمات</span>
-            <span class="arrow">
-                @(settingsExpanded ? "⌄" : "‹")
-            </span>
-        </button>
-
-        @if (settingsExpanded)
-        {
-            <div class="submenu">
-                <NavLink href="/Degree" class="submenu-link">
-                    مقطع تحصیلی
-                </NavLink>
-
-                <NavLink href="/Education" class="submenu-link">
-                    مؤسسات و رشته‌های تحصیلی
-                </NavLink>
-            </div>
-        }
-
-    </nav>
-
-    <div class="sidebar-footer">
-        سیستم مدیریت منابع انسانی
-    </div>
-
-</aside>
+    </aside>
+</div>
 
 @code {
+    private enum SidebarTab { Profile,Hr, Identity }
+    private SidebarTab activeTab = SidebarTab.Hr;
+
     private bool employeesExpanded;
     private bool departmentsExpanded;
     private bool leaveExpanded;
     private bool settingsExpanded;
+    //------------
+    private bool usersExpanded;
+    private bool rolesExpanded;
+    //----------------
+    private bool profileExpanded;
 
-    private void ToggleEmployees()
+    protected override void OnInitialized()
     {
-        employeesExpanded = !employeesExpanded;
+        SyncTabWithUrl();
+        Navigation.LocationChanged += OnLocationChanged;
     }
 
-    private void ToggleDepartments()
+    // اگر آدرس با identity شروع شود، tab مربوطه خودکار فعال می‌شود
+    private void SyncTabWithUrl()
     {
-        departmentsExpanded = !departmentsExpanded;
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+        activeTab = path.StartsWith("identity", StringComparison.OrdinalIgnoreCase)
+            ? SidebarTab.Identity
+            : SidebarTab.Hr;
     }
 
-    private void ToggleLeave()
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
     {
-        leaveExpanded = !leaveExpanded;
+        SyncTabWithUrl();
+        InvokeAsync(StateHasChanged);
     }
-    private void ToggleSettings()
-    {
-        settingsExpanded = !settingsExpanded;
-    }
+
+    private void ToggleEmployees() => employeesExpanded = !employeesExpanded;
+    private void ToggleDepartments() => departmentsExpanded = !departmentsExpanded;
+    private void ToggleLeave() => leaveExpanded = !leaveExpanded;
+    private void ToggleSettings() => settingsExpanded = !settingsExpanded;
+    //---------------
+    private void ToggleUsers() => usersExpanded = !usersExpanded;
+    private void ToggleRoles() => rolesExpanded = !rolesExpanded;
+    //-------------------
+    private void ToggleProfile() => profileExpanded = !profileExpanded;
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }

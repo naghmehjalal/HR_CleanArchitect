@@ -1,8 +1,8 @@
-﻿namespace Core.Application.DTOs.Identity.Authentication
+﻿namespace Core.Application.DTOs.Identity.Authentication;
+
+public class LoginDTO
 {
-    public class LogInDTO
-    {
-        public string UserName { get; init; } = default!;
-        public string Password { get; init; } = default!;
-    }
+    // نام کاربری یا ایمیل
+    public string Identifier { get; init; } = default!;
+    public string Password { get; init; } = default!;
 }

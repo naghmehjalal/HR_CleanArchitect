@@ -8,7 +8,9 @@ public class CurrentUserService(IHttpContextAccessor httpContextAccessor) : ICur
     {
         get
         {
-            var value = httpContextAccessor.HttpContext?.User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var user = httpContextAccessor.HttpContext?.User;
+            var value = user?.FindFirstValue(ClaimTypes.NameIdentifier)
+                        ?? user?.FindFirstValue("sub");
             return Guid.TryParse(value, out var id) ? id : null;
         }
     }

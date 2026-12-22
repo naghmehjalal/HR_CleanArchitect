@@ -1,8 +1,8 @@
-﻿//using Core.Application.Common.Settings;
-using Core.Application.IServices.EmailManager;
-using Infrastructure.Services.EmailManager;
+﻿using Core.Application.IServices.EmailManager;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+
+namespace Infrastructure.Services.EmailManager;
 
 public static class EmailConfig
 {

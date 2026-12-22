@@ -135,3 +135,105 @@
     font-size: 11px;
     text-align: center;
 }
+
+/*---------------------------------------------*/
+.sidebar-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.tab-rail {
+    display: flex;
+    flex-direction: column;
+    width: 76px;
+    padding: .5rem 0;
+    background: #1b2433; /* رنگ را با تم سایدبار خودتان هماهنگ کنید */
+    flex-shrink: 0;
+}
+
+.rail-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: .3rem;
+    padding: .9rem .25rem;
+    border: 0;
+    background: transparent;
+    color: #9ca3af;
+    font-size: .72rem;
+    cursor: pointer;
+    border-inline-start: 3px solid transparent;
+}
+
+.rail-icon {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.rail-tab:hover {
+    color: #fff;
+    background: rgba(255, 255, 255, .06);
+}
+
+.rail-tab.active {
+    color: #fff;
+    background: rgba(255, 255, 255, .1);
+    border-inline-start-color: #3b82f6;
+}
+
+/* ===== Vertical tabs rail ===== */
+.sidebar-shell {
+    display: flex;
+    min-height: 100vh;
+}
+
+.tab-rail {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 84px;
+    min-width: 84px;
+    padding: 20px 0;
+    background: #0f4d31; /* تیره‌تر از پنل (#176B45) */
+    box-sizing: border-box;
+    font-family: Tahoma, Arial, sans-serif;
+}
+
+.rail-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 14px 6px;
+    border: 0;
+    border-right: 3px solid transparent; /* در RTL سمت پنل است */
+    background: transparent;
+    color: #a9cdb9;
+    font-family: inherit;
+    font-size: 11px;
+    line-height: 1.5;
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.rail-icon {
+    font-size: 22px;
+    line-height: 1;
+}
+
+.rail-tab:hover {
+    background: rgba(255, 255, 255, 0.08);
+    color: #ffffff;
+}
+
+.rail-tab:focus-visible {
+    outline: 2px solid #35a56a;
+    outline-offset: -2px;
+}
+
+.rail-tab.active {
+    background: #176B45; /* همرنگ .hr-sidebar */
+    color: #ffffff;
+    border-right-color: #35a56a;
+}

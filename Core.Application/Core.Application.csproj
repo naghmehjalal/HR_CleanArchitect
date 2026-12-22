@@ -6,10 +6,12 @@
 		<Nullable>enable</Nullable>
 	</PropertyGroup>
 	<ItemGroup>
+		<Folder Include="Features\Identity\Authentication\Queries\" />
 		<Folder Include="Features\SecurityManager\Handlers\Queries\" />
 		<Folder Include="Features\SecurityManager\Requests\Queries\" />
 		<Folder Include="IServices\FileDocumentManager\" />
 		<Folder Include="IServices\FileImageManager\" />
+		<Folder Include="Profiles\Identity\" />
 	</ItemGroup>
 	<ItemGroup>
 		<PackageReference Include="AutoMapper" Version="16.3.0" />

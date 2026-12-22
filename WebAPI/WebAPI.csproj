@@ -8,6 +8,7 @@
 
   <ItemGroup>
     <!--<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />-->
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.10">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
@@ -18,6 +19,7 @@
 
 	<PropertyGroup>
 		<NuGetAudit>false</NuGetAudit>
+		<UserSecretsId>3d72520a-3d4c-4d68-955f-7479d7617466</UserSecretsId>
 	</PropertyGroup>
 	
   <ItemGroup>
@@ -26,10 +28,6 @@
     <ProjectReference Include="..\Infrastructure.Identity\Infrastructure.Identity.csproj" />
     <ProjectReference Include="..\Infrastructure.Persistence\Infrastructure.Persistence.csproj" />
     <ProjectReference Include="..\Infrastructure.Services\Infrastructure.Services.csproj" />
-  </ItemGroup>
-	
-  <ItemGroup>
-    <Folder Include="Controllers\Identity\" />
   </ItemGroup>
 
 </Project>

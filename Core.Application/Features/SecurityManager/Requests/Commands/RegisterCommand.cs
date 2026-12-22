@@ -1,5 +1,5 @@
 ﻿using Core.Application.Common.Results;
-using Core.Application.DTOs.Identity.User;
+using Core.Application.DTOs.Identity.Authentication;
 using MediatR;
 
 namespace Core.Application.Features.SecurityManager.Requests.Commands;

@@ -1,16 +1,13 @@
 ﻿using Core.Application.DTOs.Identity.User;
+namespace Core.Application.IServices.SecurityManager;
 
-namespace Core.Application.IServices.SecurityManager
+public interface IUserService
 {
-    public interface IUserService
-    {
-        public Task<Result<UserDTO>> CreateUser(CreateUserDTO createUser, CancellationToken cancellationToken);
-        public Task<Result<UserDTO>> UpdateUser(UpdateUserDTO updateUser, CancellationToken cancellationToken);
-        public Task<Result<bool>> SoftDeleteUser(Guid userId, CancellationToken cancellationToken);
-        public Task<List<UserDTO>> GetActiveUsers();
-        public Task<List<UserDTO>> GetAllUsers();
-        public Task<bool> EmailExistsAsync(string email);
-        public Task<bool> UserNameExistsAsync(string userName);
-
-    }
+    Task<Result<UserDTO>> CreateUser(CreateUserDTO createUser, CancellationToken cancellationToken);
+    Task<Result<UserDTO>> UpdateUser(UpdateUserDTO updateUser, CancellationToken cancellationToken);
+    Task<Result> SoftDeleteUser(Guid userId, CancellationToken cancellationToken);
+    Task<List<UserDTO>> GetActiveUsers(CancellationToken cancellationToken = default);
+    Task<List<UserDTO>> GetAllUsers(CancellationToken cancellationToken = default);
+    Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default);
+    Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default);
 }
