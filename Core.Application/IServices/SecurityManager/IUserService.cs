@@ -8,6 +8,8 @@ public interface IUserService
     Task<Result> SoftDeleteUser(Guid userId, CancellationToken cancellationToken);
     Task<List<UserDTO>> GetActiveUsers(CancellationToken cancellationToken = default);
     Task<List<UserDTO>> GetAllUsers(CancellationToken cancellationToken = default);
-    Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default);
-    Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default);
+    Task<bool> EmailExists(string email, CancellationToken cancellationToken = default);
+    Task<bool> UserNameExists(string userName, CancellationToken cancellationToken = default);
+
+    Task<Result<UserDTO>> GetUserById(Guid userId, CancellationToken cancellationToken = default);
 }

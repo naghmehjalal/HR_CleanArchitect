@@ -7,8 +7,6 @@
 	</PropertyGroup>
 	<ItemGroup>
 		<Folder Include="Features\Identity\Authentication\Queries\" />
-		<Folder Include="Features\SecurityManager\Handlers\Queries\" />
-		<Folder Include="Features\SecurityManager\Requests\Queries\" />
 		<Folder Include="IServices\FileDocumentManager\" />
 		<Folder Include="IServices\FileImageManager\" />
 		<Folder Include="Profiles\Identity\" />

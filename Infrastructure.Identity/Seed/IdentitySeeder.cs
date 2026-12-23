@@ -58,5 +58,10 @@ public class IdentitySeeder(RoleManager<ApplicationRole> roleManager,
         }
 
         await userManager.AddToRoleAsync(admin, RoleNames.Admin);
+
+        var roleResult = await userManager.AddToRoleAsync(admin, RoleNames.Admin);
+        if (!roleResult.Succeeded)
+            logger.LogError("Failed to assign admin role: {Errors}",
+                string.Join(", ", roleResult.Errors.Select(e => e.Code)));
     }
 }

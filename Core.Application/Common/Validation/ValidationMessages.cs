@@ -20,8 +20,10 @@ public static class ValidationMessages
     //------------------------- PASSWORD  EMAIL ---------------------
     public const string InvalidEmail = "ایمیل واردشده معتبر نیست.";
     public const string PasswordMismatch = "رمز عبور و تکرار آن یکسان نیستند.";
-    public const string NewPasswordCannotBeSameAsCurrent = "رمز عبور جدید نباید با رمز عبور فعلی یکسان باشد.";
-
+    public const string NewPasswordCannotBeSameAsCurrent = 
+        "رمز عبور جدید نباید با رمز عبور فعلی یکسان باشد.";
+    public const string UserNameInvalidCharacters =
+    "نام کاربری فقط می‌تواند شامل حروف انگلیسی، عدد و نقطه، خط تیره یا زیرخط باشد.";
     public const string UserNameCannotContainAt = "نام کاربری نباید شامل @ باشد.";
 
 }

@@ -11,7 +11,8 @@ using Microsoft.Extensions.Logging;
 namespace Infrastructure.Identity.SecurityManager;
 
 public class UserService(UserManager<ApplicationUser> userManager,
-                         ILogger<UserService> logger) : IUserService
+                         ILogger<UserService> logger,
+                         ITokenService tokenService) : IUserService
 {
     // One projection used by both queries and single-entity mapping
     private static readonly Expression<Func<ApplicationUser, UserDTO>> Projection = u => new UserDTO
@@ -40,11 +41,27 @@ public class UserService(UserManager<ApplicationUser> userManager,
             cancellationToken.ThrowIfCancellationRequested();
 
             var user = new ApplicationUser(dto.Email, dto.UserName, dto.FirstName, dto.LastName);
-            var result = await userManager.CreateAsync(user, dto.Password);
+            //var result = await userManager.CreateAsync(user, dto.Password);
 
-            return result.Succeeded
-                ? Result<UserDTO>.Success(ToDto(user))
-                : result.ToFailure<UserDTO>("User.CreateUser");
+            //return result.Succeeded
+            //    ? Result<UserDTO>.Success(ToDto(user))
+            //    : result.ToFailure<UserDTO>("User.CreateUser");
+
+            user.EmailConfirmed = true;   // created by an admin
+
+            var result = await userManager.CreateAsync(user, dto.Password);
+            if (!result.Succeeded)
+                return result.ToFailure<UserDTO>("User.CreateUser");
+
+            var addRole = await userManager.AddToRoleAsync(user, RoleNames.User);
+            if (!addRole.Succeeded)
+            {
+                await userManager.DeleteAsync(user);
+                return addRole.ToFailure<UserDTO>("User.CreateUser");
+            }
+
+            return Result<UserDTO>.Success(ToDto(user));
+
         }
         catch (OperationCanceledException)
         {
@@ -113,6 +130,7 @@ public class UserService(UserManager<ApplicationUser> userManager,
 
             // Invalidate existing tokens/sessions of the deleted user
             await userManager.UpdateSecurityStampAsync(user);
+            await tokenService.RevokeAllForUserAsync(user.Id, cancellationToken);
 
             return Result.Success(true);
         }
@@ -141,16 +159,31 @@ public class UserService(UserManager<ApplicationUser> userManager,
             .Select(Projection)
             .ToListAsync(cancellationToken);
 
-    public Task<bool> EmailExistsAsync(string email, CancellationToken cancellationToken = default)
+    public Task<bool> EmailExists(string email, CancellationToken cancellationToken = default)
     {
         var normalized = userManager.NormalizeEmail(email);
         return userManager.Users.AnyAsync(u => u.NormalizedEmail == normalized, cancellationToken);
     }
 
-    public Task<bool> UserNameExistsAsync(string userName, CancellationToken cancellationToken = default)
+    public Task<bool> UserNameExists(string userName, CancellationToken cancellationToken = default)
     {
         var normalized = userManager.NormalizeName(userName);
         return userManager.Users.AnyAsync(u => u.NormalizedUserName == normalized, cancellationToken);
+    }
+
+    public async Task<Result<UserDTO>> GetUserById(
+      Guid userId, CancellationToken cancellationToken = default)
+    {
+        var user = await userManager.Users     
+            .AsNoTracking()
+            .Where(u => u.Id == userId)
+            .Select(Projection)
+            .FirstOrDefaultAsync(cancellationToken);
+
+        return user is null
+            ? Result<UserDTO>.Failure(
+                Error.NotFound("User.GetUserById", IdentityMessages.User.NotFound))
+            : Result<UserDTO>.Success(user);    
     }
 
  
