@@ -21,19 +21,17 @@ public class RoleService(RoleManager<ApplicationRole> roleManager,
 
     private static bool IsProtected(string? name)
         => RoleNames.Protected.Contains(name, StringComparer.OrdinalIgnoreCase);
-
-    // Duplicate/invalid name -> Validation, anything else -> Unexpected.
-    // Descriptions come from PersianIdentityErrorDescriber.
-    private static Result<T> Fail<T>(string code, IdentityResult result)
+     private static Result<T> Fail<T>(string code, IdentityResult result)
     {
         var message = string.Join("، ", result.Errors.Select(e => e.Description));
-        var isValidation = result.Errors.Any(e =>
-            e.Code is nameof(IdentityErrorDescriber.DuplicateRoleName)
-                   or nameof(IdentityErrorDescriber.InvalidRoleName));
 
-        return Result<T>.Failure(isValidation
-            ? Error.Validation(code, message)
-            : Error.Unexpected(code, message));
+        if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.DuplicateRoleName)))
+            return Result<T>.Failure(Error.Conflict(code, message));
+
+        if (result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidRoleName)))
+            return Result<T>.Failure(Error.Validation(code, message));
+
+        return Result<T>.Failure(Error.Unexpected(code, message));
     }
 
     public async Task<Result<RoleDTO>> CreateRole(CreateRoleDTO dto, CancellationToken cancellationToken)
@@ -105,8 +103,9 @@ public class RoleService(RoleManager<ApplicationRole> roleManager,
                 return Result.Failure(Error.Validation("Role.DeleteRole", IdentityMessages.Role.CannotDelete));
 
             var usersInRole = await userManager.GetUsersInRoleAsync(role.Name!);
+           
             if (usersInRole.Count > 0)
-                return Result.Failure(Error.Validation("Role.DeleteRole", IdentityMessages.Role.InUse));
+                return Result.Failure(Error.Conflict("Role.DeleteRole", IdentityMessages.Role.InUse));
 
             var result = await roleManager.DeleteAsync(role);
             return result.Succeeded
