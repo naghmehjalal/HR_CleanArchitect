@@ -52,10 +52,17 @@ public class IdentitySeeder(RoleManager<ApplicationRole> roleManager,
         var result = await userManager.CreateAsync(admin, password);
         if (!result.Succeeded)
         {
-            logger.LogError("Failed to seed admin: {Errors}",
-                string.Join(", ", result.Errors.Select(e => e.Code)));
-            return;
+            throw new InvalidOperationException(
+                string.Join(" | ", result.Errors.Select(e => e.Description)));
         }
+
+        //var result = await userManager.CreateAsync(admin, password);
+        //if (!result.Succeeded)
+        //{
+        //    logger.LogError("Failed to seed admin: {Errors}",
+        //        string.Join(", ", result.Errors.Select(e => e.Code)));
+        //    return;
+        //}
 
         await userManager.AddToRoleAsync(admin, RoleNames.Admin);
 
