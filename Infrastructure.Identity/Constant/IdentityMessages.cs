@@ -21,6 +21,7 @@ public static class IdentityMessages
     {
         public const string NotFound = "کاربر مورد نظر پیدا نشد.";
         public const string CannotDeleteLastAdmin = "آخرین مدیر سیستم قابل حذف نیست.";
+        public const string CannotRemoveLastAdmin = "نقش مدیر را نمی‌توان از آخرین مدیر سیستم گرفت.";
     }
 
     public static class Auth

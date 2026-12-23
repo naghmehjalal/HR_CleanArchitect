@@ -73,6 +73,7 @@ public static class DependencyInjection
         services.Configure<JwtSettings>(configuration.GetSection(JwtSettings.SectionName));
         services.AddScoped<ITokenService, TokenService>();
         services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddScoped<IUserRoleService, UserRoleService>();
         services.AddJwtAuthentication(configuration);
 
         return services;
