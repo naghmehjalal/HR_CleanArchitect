@@ -7,7 +7,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/Authentication/[controller]")]
 [Authorize(Roles = RoleNames.Admin)]
 public class UserRoleController(IMediator mediator) : ApiControllerBase(mediator)
 {

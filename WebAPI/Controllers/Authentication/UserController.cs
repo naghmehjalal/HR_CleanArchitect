@@ -1,4 +1,4 @@
-﻿// WebAPI/Controllers/Identity/UserController.cs
+﻿// WebAPI/Controllers/Authentication/UserController.cs
 using Core.Application.DTOs.Identity.User;
 using Core.Application.Features.Identity.Users.Commands.CreateUser;
 using Core.Application.Features.Identity.Users.Commands.DeleteUser;
@@ -10,7 +10,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/Authentication/[controller]")]
 [Authorize(Roles = RoleNames.Admin)]
 public class UserController(IMediator mediator) : ApiControllerBase(mediator)
 {

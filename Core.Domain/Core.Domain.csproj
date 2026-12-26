@@ -7,10 +7,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Exceptions\" />
+	<Folder Include="Exceptions\" />
   </ItemGroup>
-
-	<PropertyGroup>
-		<NuGetAudit>false</NuGetAudit>
-	</PropertyGroup>
 </Project>

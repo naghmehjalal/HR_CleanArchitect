@@ -1,4 +1,4 @@
-﻿// WebAPI/Controllers/Identity/RoleController.cs
+﻿// WebAPI/Controllers/Authentication/RoleController.cs
 using Core.Application.DTOs.Identity.Role;
 using Core.Application.Features.Identity.Roles.Commands.CreateRole;
 using Core.Application.Features.Identity.Roles.Commands.DeleteRole;
@@ -11,7 +11,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using WebAPI.Controllers;
 
-[Route("api/[controller]")]
+[Route("api/Authentication/[controller]")]
 [Authorize(Roles = RoleNames.Admin)]
 public class RoleController(IMediator mediator) : ApiControllerBase(mediator)
 {

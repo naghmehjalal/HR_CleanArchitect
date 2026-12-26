@@ -1,4 +1,5 @@
-﻿using HR_BlazorApp.Services.HR.Employees;
+﻿using HR_BlazorApp.Services.Auth;
+using HR_BlazorApp.Services.HR.Employees;
 using HR_BlazorApp.Services.HR.Leaves;
 using HR_BlazorApp.Services.HR.Organization;
 using HR_BlazorApp.Services.HR.Qualifications;
@@ -34,6 +35,8 @@ public static class ServiceCollectionExtensions
         services.AddHttpClient<LeaveTypeApiClient>();
         services.AddHttpClient<LeaveRequestApiClient>();
         services.AddHttpClient<EmployeeApiClient>();
+        //--------------------------------------------
+        services.AddHttpClient<AuthApiClient>();
 
         return services;
     }

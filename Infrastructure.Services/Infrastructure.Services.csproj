@@ -15,10 +15,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\Core.Application\Core.Application.csproj" />
+	<ProjectReference Include="..\Core.Application\Core.Application.csproj" />
   </ItemGroup>
-
-	<PropertyGroup>
-		<NuGetAudit>false</NuGetAudit>
-	</PropertyGroup>
 </Project>

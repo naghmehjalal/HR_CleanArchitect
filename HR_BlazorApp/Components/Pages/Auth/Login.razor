@@ -1,0 +1,70 @@
+﻿@page "/login"
+@attribute [ExcludeFromInteractiveRouting]
+@using System.Security.Claims
+@using Microsoft.AspNetCore.Authentication
+@using Microsoft.AspNetCore.Authentication.Cookies
+@using Microsoft.IdentityModel.JsonWebTokens
+@using HR_BlazorApp.Models.Auth
+@using HR_BlazorApp.Services.Auth
+
+@inject AuthApiClient Api
+@inject NavigationManager Nav
+
+<h3>ورود</h3>
+
+@if (error is not null)
+{
+    <div class="alert alert-danger">@error</div>
+}
+
+<EditForm Model="Input" FormName="login" OnValidSubmit="LoginAsync">
+    <InputText @bind-Value="Input.Identifier" class="form-control mb-2" placeholder="ایمیل یا نام کاربری" />
+    <InputText @bind-Value="Input.Password" type="password" class="form-control mb-2" placeholder="رمز عبور" />
+    <button type="submit" class="btn btn-primary">ورود</button>
+</EditForm>
+
+@code {
+    [CascadingParameter] private HttpContext HttpContext { get; set; } = default!;
+    [SupplyParameterFromForm] private LoginRequest Input { get; set; } = default!;
+    [SupplyParameterFromQuery] private string? ReturnUrl { get; set; }
+    private string? error;
+
+    protected override void OnInitialized() => Input ??= new();
+
+    private async Task LoginAsync()
+    {
+        var result = await Api.LoginAsync(Input);
+        if (!result.IsSuccess)
+        {
+            error = result.Error?.Title;
+            return;
+        }
+
+        var token = result.Value!;
+        var claims = new JsonWebTokenHandler().ReadJsonWebToken(token.AccessToken).Claims
+            .Select(c => new Claim(c.Type switch
+            {
+                "unique_name" or "name" => ClaimTypes.Name,
+                "role" => ClaimTypes.Role,
+                "nameid" or "sub" => ClaimTypes.NameIdentifier,
+                _ => c.Type
+            }, c.Value));
+
+        var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
+
+        identity.AddClaim(new Claim("access_token", token.AccessToken));
+
+        var properties = new AuthenticationProperties { ExpiresUtc = token.AccessTokenExpiresAtUtc };
+
+        properties.StoreTokens(
+        [
+            new AuthenticationToken { Name = "access_token", Value = token.AccessToken },
+            new AuthenticationToken { Name = "refresh_token", Value = token.RefreshToken }
+        ]);
+
+        await HttpContext.SignInAsync(new ClaimsPrincipal(identity), properties);
+
+        var isLocal = ReturnUrl is ['/'] or ['/', not ('/' or '\\'), ..];
+        Nav.NavigateTo(isLocal ? ReturnUrl! : "/");
+    }
+}

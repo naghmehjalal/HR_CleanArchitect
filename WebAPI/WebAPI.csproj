@@ -9,19 +9,18 @@
   <ItemGroup>
     <!--<PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.10" />-->
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.16" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.10">
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="10.0.16">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
     </PackageReference>
     <PackageReference Include="Swashbuckle.AspNetCore" Version="10.2.3" />
-    
+
   </ItemGroup>
 
 	<PropertyGroup>
-		<NuGetAudit>false</NuGetAudit>
 		<UserSecretsId>3d72520a-3d4c-4d68-955f-7479d7617466</UserSecretsId>
 	</PropertyGroup>
-	
+
   <ItemGroup>
     <ProjectReference Include="..\Core.Application\Core.Application.csproj" />
     <ProjectReference Include="..\Core.Domain\Core.Domain.csproj" />

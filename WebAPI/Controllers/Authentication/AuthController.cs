@@ -12,7 +12,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 
-namespace WebAPI.Controllers.Identity;
+namespace WebAPI.Controllers.Authentication;
 
 [Route("api/[controller]")]
 [AllowAnonymous]
